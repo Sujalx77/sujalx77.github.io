@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="Warm California desert highway sunset illustration">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E1633" />
+      <stop offset="38%" stop-color="#6B2D5C" />
+      <stop offset="68%" stop-color="#D96B43" />
+      <stop offset="100%" stop-color="#F4B254" />
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="62%" cy="62%" r="36%">
+      <stop offset="0%" stop-color="#FFE49E" stop-opacity="0.95" />
+      <stop offset="45%" stop-color="#F59E0B" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22192A" />
+      <stop offset="100%" stop-color="#120E18" />
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)" />
+  <rect width="1280" height="720" fill="url(#sunGlow)" />
+  <circle cx="790" cy="445" r="88" fill="#FFE6A3" opacity="0.92" />
+
+  <!-- Distant canyon mesas -->
+  <path d="M0 490 L135 430 L285 435 L390 475 L540 442 L685 468 L845 435 L1030 452 L1175 418 L1280 445 L1280 540 L0 540 Z" fill="#3B213D" opacity="0.82" />
+  <path d="M0 515 L220 478 L440 502 L660 486 L910 506 L1110 474 L1280 496 L1280 560 L0 560 Z" fill="#27172C" />
+
+  <!-- Desert floor -->
+  <rect x="0" y="515" width="1280" height="205" fill="#1C1423" />
+
+  <!-- Perspective desert highway -->
+  <polygon points="565,515 715,515 1120,720 160,720" fill="url(#road)" />
+  <polygon points="637,515 643,515 656,720 624,720" fill="#F59E0B" opacity="0.72" />
+  <polygon points="565,515 569,515 178,720 160,720" fill="#F4B254" opacity="0.32" />
+  <polygon points="711,515 715,515 1120,720 1102,720" fill="#F4B254" opacity="0.32" />
+
+  <!-- Left silhouette palms -->
+  <g fill="#120C18">
+    <path d="M188 530 Q196 365 175 235 L186 235 Q209 365 202 530 Z" />
+    <path d="M180 238 C140 205 95 215 68 242 C108 232 146 232 178 248 Z" />
+    <path d="M182 234 C150 182 110 170 78 180 C118 186 150 205 178 242 Z" />
+    <path d="M186 234 C205 180 245 172 282 190 C244 192 212 208 188 242 Z" />
+    <path d="M188 238 C228 214 275 224 300 256 C258 242 222 238 188 248 Z" />
+
+    <path d="M1070 535 Q1060 390 1082 275 L1092 275 Q1074 390 1084 535 Z" />
+    <path d="M1086 278 C1048 250 1004 256 978 282 C1018 274 1052 274 1084 288 Z" />
+    <path d="M1088 274 C1060 226 1022 216 992 226 C1030 232 1060 248 1084 282 Z" />
+    <path d="M1090 274 C1112 224 1150 218 1184 234 C1148 236 1118 250 1092 282 Z" />
+    <path d="M1092 278 C1132 258 1175 266 1200 296 C1162 282 1126 280 1092 288 Z" />
+  </g>
+
+  <!-- Subtle coupe silhouette on right shoulder -->
+  <g transform="translate(765, 578)">
+    <path d="M15 44 L22 26 L75 18 L138 3 L212 3 L252 22 L288 28 L296 44 Z" fill="#100B14" />
+    <path d="M84 20 L138 8 L206 8 L236 22 Z" fill="#3B213D" opacity="0.7" />
+    <ellipse cx="66" cy="46" rx="21" ry="18" fill="#0B080E" />
+    <ellipse cx="238" cy="46" rx="21" ry="18" fill="#0B080E" />
+    <rect x="275" y="31" width="16" height="5" rx="2" fill="#EF4444" opacity="0.9" />
+  </g>
+</svg>
