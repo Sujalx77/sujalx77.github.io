@@ -1,0 +1,91 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "name": "Sujal Mod Hub Editorial Design Tokens",
+  "primitive": {
+    "color": {
+      "ivory-50": "#F6F5F1",
+      "white": "#FFFFFF",
+      "stone-100": "#ECEAE3",
+      "stone-200": "#DFDDD4",
+      "stone-300": "#C9C6BC",
+      "slate-600": "#475569",
+      "ink-900": "#141517",
+      "obsidian-950": "#0D0F12",
+      "obsidian-900": "#15181E",
+      "obsidian-850": "#1D2129",
+      "obsidian-700": "#2B303B",
+      "zinc-300": "#D4D4D8",
+      "zinc-400": "#A1A1AA",
+      "red-600": "#DC2626",
+      "red-700": "#B91C1C",
+      "blue-600": "#2563EB",
+      "blue-400": "#60A5FA",
+      "emerald-700": "#15803D",
+      "emerald-400": "#4ADE80",
+      "amber-700": "#B45309",
+      "amber-400": "#FBBF24",
+      "lime-700": "#4D7C0F",
+      "lime-400": "#A3E635"
+    },
+    "space": {
+      "1": "0.25rem",
+      "2": "0.5rem",
+      "3": "0.75rem",
+      "4": "1rem",
+      "5": "1.25rem",
+      "6": "1.5rem",
+      "8": "2rem",
+      "10": "2.5rem",
+      "12": "3rem",
+      "16": "4rem",
+      "20": "5rem"
+    },
+    "radius": {
+      "sm": "6px",
+      "md": "10px",
+      "lg": "16px",
+      "xl": "22px",
+      "full": "9999px"
+    },
+    "font": {
+      "heading": "'Space Grotesk', system-ui, -apple-system, sans-serif",
+      "body": "'Archivo', system-ui, -apple-system, sans-serif"
+    }
+  },
+  "semantic": {
+    "light": {
+      "bg": "{primitive.color.ivory-50}",
+      "surface": "{primitive.color.white}",
+      "surface-subtle": "{primitive.color.stone-100}",
+      "fg": "{primitive.color.ink-900}",
+      "muted-fg": "{primitive.color.slate-600}",
+      "border": "{primitive.color.stone-200}",
+      "border-strong": "{primitive.color.stone-300}",
+      "primary": "{primitive.color.red-600}",
+      "primary-hover": "{primitive.color.red-700}",
+      "on-primary": "{primitive.color.white}",
+      "focus": "{primitive.color.blue-600}"
+    },
+    "dark": {
+      "bg": "{primitive.color.obsidian-950}",
+      "surface": "{primitive.color.obsidian-900}",
+      "surface-subtle": "{primitive.color.obsidian-850}",
+      "fg": "{primitive.color.ivory-50}",
+      "muted-fg": "{primitive.color.zinc-400}",
+      "border": "{primitive.color.obsidian-700}",
+      "border-strong": "{primitive.color.zinc-300}",
+      "primary": "{primitive.color.red-600}",
+      "primary-hover": "{primitive.color.red-700}",
+      "on-primary": "{primitive.color.white}",
+      "focus": "{primitive.color.blue-400}"
+    }
+  },
+  "component": {
+    "container-max": "76rem",
+    "nav-height": "4rem",
+    "button-height": "2.75rem",
+    "button-radius": "{primitive.radius.full}",
+    "card-radius": "{primitive.radius.lg}",
+    "stage-radius": "{primitive.radius.xl}"
+  }
+}
