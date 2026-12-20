@@ -111,6 +111,7 @@
      ========================================================================== */
   --container-max: 76rem;
   --nav-height: 4rem;
+  --dock-height: 3.75rem;
   --measure-max: 58ch;
 
   --button-min-height: 2.75rem;

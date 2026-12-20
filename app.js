@@ -6,16 +6,19 @@
 
   var state = {
     filter: "all",
-    query: ""
+    query: "",
+    slideIndex: 0
   };
 
   var pillarsGrid = document.getElementById("pillars-grid");
-  var modsGrid = document.getElementById("mods-grid");
+  var modsCarousel = document.getElementById("mods-carousel");
   var modsEmpty = document.getElementById("mods-empty");
   var resultCount = document.getElementById("result-count");
   var searchInput = document.getElementById("mod-search");
   var filterTabs = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
   var resetBtn = document.getElementById("reset-filters-btn");
+  var carouselPrev = document.getElementById("carousel-prev");
+  var carouselNext = document.getElementById("carousel-next");
   var platformsGrid = document.getElementById("platforms-grid");
   var youtubeHighlights = document.getElementById("youtube-highlights");
   var socialsGrid = document.getElementById("socials-grid");
@@ -26,11 +29,20 @@
   var mobileDrawer = document.getElementById("mobile-drawer");
   var toastEl = document.getElementById("toast");
 
+  var slidesViewport = document.getElementById("main");
+  var slidesTrack = document.getElementById("slides-track");
+  var slidePanels = Array.prototype.slice.call(document.querySelectorAll(".slide-panel"));
+  var slideTargets = Array.prototype.slice.call(document.querySelectorAll("[data-slide-target]"));
+  var slideCounter = document.getElementById("slide-counter");
+  var slideProgressFill = document.getElementById("slide-progress-fill");
+  var prevSlideBtn = document.getElementById("prev-slide-btn");
+  var nextSlideBtn = document.getElementById("next-slide-btn");
+
   var toastTimer = null;
   var reduceMotion = false;
 
   /* ========================================================================
-     SVG ICON HELPERS (Consistent 1.75px stroke, decorative aria-hidden)
+     SVG ICON HELPERS
      ======================================================================== */
   function createSvgIcon(kind) {
     var ns = "http://www.w3.org/2000/svg";
@@ -95,7 +107,7 @@
       var box = document.createElement("div");
       box.className = "pillar-item";
 
-      var title = document.createElement("h3");
+      var title = document.createElement("h2");
       title.className = "pillar-title";
       title.textContent = item.title;
 
@@ -136,7 +148,7 @@
       thumbImg.className = mod.thumbFit === "contain" ? "mod-thumb mod-thumb--contain" : "mod-thumb";
       thumbImg.src = mod.thumbnail;
       thumbImg.alt = mod.thumbnailAlt;
-      thumbImg.loading = "lazy";
+      thumbImg.loading = "eager";
       thumbWrap.appendChild(thumbImg);
 
       var body = document.createElement("div");
@@ -210,7 +222,7 @@
       frag.appendChild(card);
     });
 
-    modsGrid.appendChild(frag);
+    modsCarousel.appendChild(frag);
 
     Object.keys(counts).forEach(function (key) {
       var badge = document.querySelector('[data-count-for="' + key + '"]');
@@ -341,16 +353,38 @@
   }
 
   /* ========================================================================
-     FILTERING & SEARCH (WITH GSAP FLIP)
+     MOD FILTERING & CAROUSEL CONTROLS
      ======================================================================== */
-  function applyModFilter(useFlip) {
-    var cards = Array.prototype.slice.call(modsGrid.querySelectorAll(".mod-card"));
-    var q = state.query.trim().toLowerCase();
-    var flipState = null;
+  function updateCarouselButtons() {
+    var maxScroll = Math.max(0, modsCarousel.scrollWidth - modsCarousel.clientWidth - 2);
+    carouselPrev.disabled = modsCarousel.scrollLeft <= 2;
+    carouselNext.disabled = modsCarousel.scrollLeft >= maxScroll;
+  }
 
-    if (useFlip && !reduceMotion && window.gsap && window.Flip) {
-      flipState = window.Flip.getState(cards);
+  function slideModsBy(dir) {
+    var firstVisible = modsCarousel.querySelector(".mod-card:not([hidden])");
+    var step = firstVisible ? firstVisible.getBoundingClientRect().width + 20 : 340;
+    var targetX = Math.max(
+      0,
+      Math.min(modsCarousel.scrollWidth - modsCarousel.clientWidth, modsCarousel.scrollLeft + dir * step)
+    );
+
+    if (!reduceMotion && window.gsap && window.ScrollToPlugin) {
+      window.gsap.to(modsCarousel, {
+        duration: 0.36,
+        ease: "power2.out",
+        scrollTo: { x: targetX },
+        onComplete: updateCarouselButtons
+      });
+    } else {
+      modsCarousel.scrollLeft = targetX;
+      updateCarouselButtons();
     }
+  }
+
+  function applyModFilter() {
+    var cards = Array.prototype.slice.call(modsCarousel.querySelectorAll(".mod-card"));
+    var q = state.query.trim().toLowerCase();
 
     var visibleCount = 0;
     cards.forEach(function (card) {
@@ -361,29 +395,21 @@
       if (show) visibleCount += 1;
     });
 
+    modsCarousel.hidden = visibleCount === 0;
     modsEmpty.hidden = visibleCount > 0;
+    modsCarousel.scrollLeft = 0;
     resultCount.textContent =
       visibleCount === 1 ? "Showing 1 release" : "Showing " + visibleCount + " releases";
 
-    if (flipState) {
-      window.Flip.from(flipState, {
-        duration: 0.28,
-        ease: "power1.out",
-        scale: false,
-        stagger: 0.02,
-        onEnter: function (elements) {
-          return window.gsap.fromTo(
-            elements,
-            { opacity: 0, y: 8 },
-            { opacity: 1, y: 0, duration: 0.24, ease: "power1.out", clearProps: "transform,opacity" }
-          );
-        },
-        onComplete: function () {
-          if (window.ScrollTrigger) window.ScrollTrigger.refresh();
-        }
-      });
-    } else if (window.ScrollTrigger) {
-      window.ScrollTrigger.refresh();
+    updateCarouselButtons();
+
+    if (!reduceMotion && window.gsap && visibleCount > 0) {
+      var visibleCards = modsCarousel.querySelectorAll(".mod-card:not([hidden])");
+      window.gsap.fromTo(
+        visibleCards,
+        { opacity: 0, x: 18 },
+        { opacity: 1, x: 0, duration: 0.28, stagger: 0.03, ease: "power2.out", clearProps: "transform,opacity" }
+      );
     }
   }
 
@@ -393,7 +419,7 @@
       var active = tab.getAttribute("data-filter") === nextFilter;
       tab.setAttribute("aria-selected", active ? "true" : "false");
     });
-    applyModFilter(true);
+    applyModFilter();
   }
 
   function setupFilters() {
@@ -405,6 +431,7 @@
       tab.addEventListener("keydown", function (e) {
         if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
           e.preventDefault();
+          e.stopPropagation();
           var dir = e.key === "ArrowRight" ? 1 : -1;
           var nextIdx = (idx + dir + filterTabs.length) % filterTabs.length;
           filterTabs[nextIdx].focus();
@@ -415,7 +442,7 @@
 
     searchInput.addEventListener("input", function () {
       state.query = searchInput.value;
-      applyModFilter(false);
+      applyModFilter();
     });
 
     resetBtn.addEventListener("click", function () {
@@ -423,6 +450,170 @@
       searchInput.value = "";
       setActiveFilter("all");
     });
+
+    carouselPrev.addEventListener("click", function () {
+      slideModsBy(-1);
+    });
+
+    carouselNext.addEventListener("click", function () {
+      slideModsBy(1);
+    });
+
+    modsCarousel.addEventListener("scroll", updateCarouselButtons, { passive: true });
+    window.addEventListener("resize", updateCarouselButtons);
+    updateCarouselButtons();
+  }
+
+  /* ========================================================================
+     SLIDE DECK NAVIGATION (GSAP xPercent + inert accessibility + swipe/keys)
+     ======================================================================== */
+  function goToSlide(nextIndex, animate) {
+    var total = slidePanels.length;
+    var clamped = Math.max(0, Math.min(total - 1, nextIndex));
+    var prevIndex = state.slideIndex;
+    state.slideIndex = clamped;
+
+    slidePanels.forEach(function (panel, i) {
+      panel.inert = i !== clamped;
+      if (i === clamped) {
+        panel.scrollTop = 0;
+      }
+    });
+
+    slideTargets.forEach(function (el) {
+      var targetIdx = Number(el.getAttribute("data-slide-target"));
+      if (el.classList.contains("slide-nav-btn") || el.classList.contains("slide-dot")) {
+        if (targetIdx === clamped) {
+          el.setAttribute("aria-current", "step");
+        } else {
+          el.removeAttribute("aria-current");
+        }
+      }
+    });
+
+    slideCounter.textContent = "Slide " + (clamped + 1) + " / " + total;
+    prevSlideBtn.disabled = clamped === 0;
+
+    if (clamped >= total - 1) {
+      nextSlideBtn.disabled = true;
+      nextSlideBtn.textContent = "Last slide";
+    } else {
+      nextSlideBtn.disabled = false;
+      var nextLabel = slidePanels[clamped + 1].getAttribute("data-slide-label");
+      nextSlideBtn.textContent = "Next: " + nextLabel;
+    }
+
+    var slideId = slidePanels[clamped].getAttribute("data-slide-id");
+    if (slideId && window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", "#" + slideId);
+    }
+
+    if (clamped === 1) {
+      requestAnimationFrame(updateCarouselButtons);
+    }
+
+    var progressRatio = (clamped + 1) / total;
+    var shouldAnimate = animate !== false && !reduceMotion && Boolean(window.gsap);
+
+    if (shouldAnimate) {
+      window.gsap.to(slidesTrack, {
+        xPercent: -clamped * 100,
+        duration: 0.52,
+        ease: "power3.inOut",
+        overwrite: "auto"
+      });
+      window.gsap.to(slideProgressFill, {
+        scaleX: progressRatio,
+        duration: 0.4,
+        ease: "power2.out",
+        overwrite: "auto"
+      });
+
+      if (prevIndex !== clamped) {
+        var activeContainer = slidePanels[clamped].firstElementChild;
+        if (activeContainer) {
+          window.gsap.fromTo(
+            activeContainer,
+            { opacity: 0.72, y: 8 },
+            { opacity: 1, y: 0, duration: 0.38, ease: "power2.out", clearProps: "transform,opacity" }
+          );
+        }
+      }
+    } else {
+      slidesTrack.style.transform = "translateX(" + -clamped * 100 + "%)";
+      slideProgressFill.style.transform = "scaleX(" + progressRatio + ")";
+    }
+  }
+
+  function setupSlideNavigation() {
+    slideTargets.forEach(function (el) {
+      el.addEventListener("click", function () {
+        var idx = Number(el.getAttribute("data-slide-target"));
+        closeDrawer();
+        goToSlide(idx, true);
+      });
+    });
+
+    prevSlideBtn.addEventListener("click", function () {
+      goToSlide(state.slideIndex - 1, true);
+    });
+
+    nextSlideBtn.addEventListener("click", function () {
+      goToSlide(state.slideIndex + 1, true);
+    });
+
+    document.addEventListener("keydown", function (e) {
+      var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea") return;
+      if (e.target && e.target.closest && e.target.closest(".mods-carousel")) return;
+      if (e.target && e.target.closest && e.target.closest("[role='tablist']")) return;
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        goToSlide(state.slideIndex + 1, true);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goToSlide(state.slideIndex - 1, true);
+      }
+    });
+
+    var touchStartX = 0;
+    var touchStartY = 0;
+    var ignoreSwipe = false;
+
+    slidesViewport.addEventListener(
+      "touchstart",
+      function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        ignoreSwipe = Boolean(e.target && e.target.closest && e.target.closest(".mods-carousel"));
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      },
+      { passive: true }
+    );
+
+    slidesViewport.addEventListener(
+      "touchend",
+      function (e) {
+        if (ignoreSwipe || !e.changedTouches || e.changedTouches.length !== 1) return;
+        var dx = e.changedTouches[0].clientX - touchStartX;
+        var dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          goToSlide(dx < 0 ? state.slideIndex + 1 : state.slideIndex - 1, true);
+        }
+      },
+      { passive: true }
+    );
+
+    // Check URL hash on initial load
+    var initialHash = window.location.hash ? window.location.hash.slice(1) : "";
+    var hashIdx = 0;
+    if (initialHash) {
+      slidePanels.forEach(function (panel, idx) {
+        if (panel.getAttribute("data-slide-id") === initialHash) hashIdx = idx;
+      });
+    }
+    goToSlide(hashIdx, false);
   }
 
   /* ========================================================================
@@ -473,7 +664,7 @@
   }
 
   /* ========================================================================
-     THEME TOGGLE & MOBILE DRAWER (Uses setAttribute/removeAttribute for SVG)
+     THEME TOGGLE & MOBILE DRAWER
      ======================================================================== */
   function applyTheme(theme) {
     var isDark = theme === "dark";
@@ -516,7 +707,7 @@
   function closeDrawer() {
     mobileDrawer.hidden = true;
     mobileMenuBtn.setAttribute("aria-expanded", "false");
-    mobileMenuBtn.setAttribute("aria-label", "Open navigation menu");
+    mobileMenuBtn.setAttribute("aria-label", "Open slide menu");
   }
 
   function setupMobileDrawer() {
@@ -526,7 +717,7 @@
       mobileMenuBtn.setAttribute("aria-expanded", open ? "true" : "false");
       mobileMenuBtn.setAttribute(
         "aria-label",
-        open ? "Close navigation menu" : "Open navigation menu"
+        open ? "Close slide menu" : "Open slide menu"
       );
     });
 
@@ -539,39 +730,12 @@
   }
 
   /* ========================================================================
-     GSAP CHOREOGRAPHY (Timeline, ScrollTrigger Parallax, Flip, ScrollToPlugin)
+     GSAP INITIALIZATION
      ======================================================================== */
-  function setupScrollLinks() {
-    var links = Array.prototype.slice.call(document.querySelectorAll("[data-scroll-target]"));
-    links.forEach(function (link) {
-      link.addEventListener("click", function (e) {
-        var targetId = link.getAttribute("data-scroll-target");
-        var targetEl = targetId ? document.querySelector(targetId) : null;
-        if (!targetEl) return;
-        e.preventDefault();
-        closeDrawer();
-
-        if (!reduceMotion && window.gsap && window.ScrollToPlugin) {
-          window.gsap.to(window, {
-            duration: 0.48,
-            ease: "power2.out",
-            scrollTo: { y: targetEl, offsetY: 24 }
-          });
-        } else {
-          targetEl.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
-        }
-      });
-    });
-  }
-
   function setupGsap() {
     if (!window.gsap) return;
     var gsap = window.gsap;
-    var plugins = [];
-    if (window.ScrollTrigger) plugins.push(window.ScrollTrigger);
-    if (window.Flip) plugins.push(window.Flip);
-    if (window.ScrollToPlugin) plugins.push(window.ScrollToPlugin);
-    if (plugins.length) gsap.registerPlugin.apply(gsap, plugins);
+    if (window.ScrollToPlugin) gsap.registerPlugin(window.ScrollToPlugin);
 
     gsap.defaults({ duration: 0.35, ease: "power2.out" });
 
@@ -585,9 +749,8 @@
         reduceMotion = Boolean(context.conditions.reduced);
         if (reduceMotion) return;
 
-        // 1. Orchestrated Hero Entrance Timeline (keeps pixel banner crisp without zoom)
         var heroItems = gsap.utils.toArray("[data-hero-anim]");
-        if (heroItems.length) {
+        if (heroItems.length && state.slideIndex === 0) {
           gsap.timeline().from(heroItems, {
             opacity: 0,
             y: 12,
@@ -596,41 +759,11 @@
           });
         }
 
-        // 2. Subtle atmospheric parallax on Hero & Footer Scenic artwork
-        if (window.ScrollTrigger) {
-          gsap.to(".hero-media-img", {
-            yPercent: 5,
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".hero-stage",
-              start: "top top",
-              end: "bottom top",
-              scrub: 1
-            }
-          });
-
-          gsap.fromTo(
-            ".footer-scenic-img",
-            { yPercent: -6 },
-            {
-              yPercent: 0,
-              ease: "none",
-              scrollTrigger: {
-                trigger: ".footer-stage",
-                start: "top bottom",
-                end: "bottom bottom",
-                scrub: 1
-              }
-            }
-          );
-        }
-
-        // 3. Subtle compositor hover lift on buttons with clean matchMedia teardown
         var cleanups = [];
         var buttons = gsap.utils.toArray(".btn");
         buttons.forEach(function (btn) {
           var enter = function () {
-            gsap.to(btn, { y: -1, duration: 0.14, overwrite: "auto" });
+            if (!btn.disabled) gsap.to(btn, { y: -1, duration: 0.14, overwrite: "auto" });
           };
           var leave = function () {
             gsap.to(btn, { y: 0, duration: 0.14, overwrite: "auto" });
@@ -663,6 +796,6 @@
   setupFilters();
   setupTheme();
   setupMobileDrawer();
-  setupScrollLinks();
+  setupSlideNavigation();
   setupGsap();
 })();
