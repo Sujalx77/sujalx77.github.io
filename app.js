@@ -229,12 +229,8 @@
   }
 
   function startSpotlightAuto() {
+    // Spotlight changes only when a visitor uses the controls.
     clearInterval(spotlightAutoTimer);
-    if (reducedMotionQuery.matches || spotlightMods.length < 2) return;
-    spotlightAutoTimer = setInterval(() => {
-      state.spotlightIndex = (state.spotlightIndex + 1) % spotlightMods.length;
-      renderSpotlight(1);
-    }, 5500);
   }
 
   function initSpotlight() {
@@ -613,7 +609,7 @@
       )
       .join("");
 
-    tickerTrackEl.innerHTML = oneSet + `<span aria-hidden="true" style="display:contents;">${oneSet}</span>`;
+    tickerTrackEl.innerHTML = oneSet;
   }
 
   function renderSocials() {
@@ -1099,4 +1095,14 @@
   initDialog();
   applyFilters(false);
   initGsapMotion();
+  const progressBar = document.getElementById("scroll-progress");
+  if (progressBar) {
+    const updateProgress = () => {
+      const range = document.documentElement.scrollHeight - window.innerHeight;
+      progressBar.style.transform = `scaleX(${range > 0 ? window.scrollY / range : 0})`;
+    };
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+    updateProgress();
+  }
 })();
