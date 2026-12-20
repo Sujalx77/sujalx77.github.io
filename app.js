@@ -1,837 +1,773 @@
-(function () {
-  "use strict";
+/* Interactive & GSAP Sliding Controller for Sujal (@SUJALx7) Mod Hub */
 
-  var data = window.CREATOR_DATA;
+(function () {
+  const data = window.SUJAL_DATA;
   if (!data) return;
 
-  var state = {
+  const THEME_STORAGE_KEY = "sujal-modhub-theme";
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const state = {
     filter: "all",
-    query: "",
-    isGrid: false
+    search: "",
+    isGrid: false,
+    spotlightIndex: 0
   };
 
-  var modsTrack = document.getElementById("mods-track");
-  var modsEmpty = document.getElementById("mods-empty");
-  var resultCount = document.getElementById("result-count");
-  var searchInput = document.getElementById("mod-search");
-  var filterTabs = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
-  var resetBtn = document.getElementById("reset-filters-btn");
-  var trackPrev = document.getElementById("track-prev");
-  var trackNext = document.getElementById("track-next");
-  var toggleLayoutBtn = document.getElementById("toggle-layout-btn");
+  let tickerTween = null;
+  let toastTimer = null;
 
-  var reelHighlights = document.getElementById("reel-highlights");
-  var packsGrid = document.getElementById("packs-grid");
-  var processList = document.getElementById("process-list");
-  var marqueeTop = document.getElementById("marquee-top");
-  var marqueeBottom = document.getElementById("marquee-bottom");
-  var socialsRow = document.getElementById("socials-row");
+  /* SVG icons rendered inline so every UI icon stays crisp and accessible */
+  const externalArrowSvg =
+    '<svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"></path></svg>';
 
-  var menuOverlay = document.getElementById("menu-overlay");
-  var menuOpenBtn = document.getElementById("menu-open-btn");
-  var menuCloseBtn = document.getElementById("menu-close-btn");
+  /* DOM References */
+  const htmlEl = document.documentElement;
+  const themeToggleBtn = document.getElementById("theme-toggle");
+  const sunIcon = document.getElementById("theme-icon-sun");
+  const moonIcon = document.getElementById("theme-icon-moon");
 
-  var themeToggle = document.getElementById("theme-toggle");
-  var moonIcon = document.getElementById("theme-icon-moon");
-  var sunIcon = document.getElementById("theme-icon-sun");
+  const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+  const mobileDrawer = document.getElementById("mobile-drawer");
 
-  var modDialog = document.getElementById("mod-dialog");
-  var dialogImg = document.getElementById("dialog-img");
-  var dialogMeta = document.getElementById("dialog-meta");
-  var dialogTitle = document.getElementById("dialog-title");
-  var dialogDesc = document.getElementById("dialog-desc");
-  var dialogLink = document.getElementById("dialog-link");
-  var dialogClose = document.getElementById("dialog-close");
-  var toastEl = document.getElementById("toast");
+  const spotlightImg = document.getElementById("spotlight-img");
+  const spotlightKicker = document.getElementById("spotlight-kicker");
+  const spotlightTitle = document.getElementById("spotlight-title");
+  const spotlightLink = document.getElementById("spotlight-link");
+  const spotlightPrev = document.getElementById("spotlight-prev");
+  const spotlightNext = document.getElementById("spotlight-next");
 
-  var toastTimer = null;
-  var reduceMotion = false;
-  var didDrag = false;
+  const filterTabs = document.getElementById("filter-tabs");
+  const searchInput = document.getElementById("mod-search");
+  const toggleLayoutBtn = document.getElementById("toggle-layout-btn");
+  const modsTrack = document.getElementById("mods-track");
+  const modsEmpty = document.getElementById("mods-empty");
+  const resetFiltersBtn = document.getElementById("reset-filters-btn");
+  const resultCount = document.getElementById("result-count");
+  const trackFooter = document.getElementById("track-footer");
+  const trackPrev = document.getElementById("track-prev");
+  const trackNext = document.getElementById("track-next");
 
-  /* ========================================================================
-     SVG ICON HELPER
-     ======================================================================== */
-  function createExternalIcon() {
-    var ns = "http://www.w3.org/2000/svg";
-    var svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("fill", "none");
-    svg.setAttribute("stroke", "currentColor");
-    svg.setAttribute("stroke-width", "1.75");
-    svg.setAttribute("stroke-linecap", "round");
-    svg.setAttribute("stroke-linejoin", "round");
-    svg.setAttribute("aria-hidden", "true");
-    svg.classList.add("inline-icon");
+  const youtubeTopicsEl = document.getElementById("youtube-topics");
+  const gamesStackEl = document.getElementById("games-stack");
+  const platformsGridEl = document.getElementById("platforms-grid");
+  const tickerTrackEl = document.getElementById("ticker-track");
+  const socialsGridEl = document.getElementById("socials-grid");
 
-    ["M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", "M15 3h6v6", "M10 14 21 3"].forEach(function (d) {
-      var p = document.createElementNS(ns, "path");
-      p.setAttribute("d", d);
-      svg.appendChild(p);
-    });
-    return svg;
+  const modDialog = document.getElementById("mod-dialog");
+  const dialogImg = document.getElementById("dialog-img");
+  const dialogMeta = document.getElementById("dialog-meta");
+  const dialogTitle = document.getElementById("dialog-title");
+  const dialogDesc = document.getElementById("dialog-desc");
+  const dialogLink = document.getElementById("dialog-link");
+  const dialogClose = document.getElementById("dialog-close");
+  const toastEl = document.getElementById("toast");
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
-  /* ========================================================================
-     RENDER SECTIONS
-     ======================================================================== */
-  function renderMods() {
-    var frag = document.createDocumentFragment();
-    var counts = { all: data.mods.length, gta5: 0, gtasa: 0, minecraft: 0 };
+  function showToast(message) {
+    if (!toastEl) return;
+    toastEl.textContent = message;
+    toastEl.removeAttribute("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.setAttribute("hidden", "");
+    }, 2600);
+  }
 
-    data.mods.forEach(function (mod) {
-      if (Object.prototype.hasOwnProperty.call(counts, mod.game)) {
-        counts[mod.game] += 1;
+  function smoothScrollTo(selector) {
+    const target = document.querySelector(selector);
+    if (!target) return;
+
+    if (window.gsap && window.ScrollToPlugin && !reducedMotionQuery.matches) {
+      gsap.to(window, {
+        duration: 0.65,
+        scrollTo: { y: target, offsetY: 74 },
+        ease: "power2.out"
+      });
+    } else {
+      target.scrollIntoView({ behavior: reducedMotionQuery.matches ? "auto" : "smooth" });
+    }
+  }
+
+  /* ==========================================================================
+     THEME MANAGEMENT (Dark Mode Default, SVG attribute-safe toggling)
+     ========================================================================== */
+  function syncThemeUI(theme) {
+    const isLight = theme === "light";
+    htmlEl.setAttribute("data-theme", theme);
+
+    if (isLight) {
+      sunIcon.setAttribute("hidden", "");
+      moonIcon.removeAttribute("hidden");
+      themeToggleBtn.setAttribute("aria-label", "Switch to dark mode");
+    } else {
+      moonIcon.setAttribute("hidden", "");
+      sunIcon.removeAttribute("hidden");
+      themeToggleBtn.setAttribute("aria-label", "Switch to light mode");
+    }
+  }
+
+  function initTheme() {
+    let saved = "dark";
+    try {
+      if (localStorage.getItem(THEME_STORAGE_KEY) === "light") {
+        saved = "light";
       }
+    } catch (err) {
+      saved = "dark";
+    }
+    syncThemeUI(saved);
 
-      var card = document.createElement("article");
-      card.className = "mod-card";
-      card.setAttribute("data-id", mod.id);
-      card.setAttribute("data-game", mod.game);
-      card.setAttribute(
-        "data-search",
-        (mod.title + " " + mod.gameLabel + " " + mod.platform + " " + mod.description).toLowerCase()
+    themeToggleBtn.addEventListener("click", () => {
+      const current = htmlEl.getAttribute("data-theme") === "light" ? "light" : "dark";
+      const next = current === "light" ? "dark" : "light";
+      syncThemeUI(next);
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch (err) {
+        /* Ignore storage blocks */
+      }
+    });
+  }
+
+  /* ==========================================================================
+     MOBILE NAVIGATION DRAWER
+     ========================================================================== */
+  function closeDrawer() {
+    if (!mobileDrawer || !mobileMenuBtn) return;
+    mobileDrawer.setAttribute("hidden", "");
+    mobileMenuBtn.setAttribute("aria-expanded", "false");
+  }
+
+  function initNavigation() {
+    if (mobileMenuBtn && mobileDrawer) {
+      mobileMenuBtn.addEventListener("click", () => {
+        const isOpen = mobileMenuBtn.getAttribute("aria-expanded") === "true";
+        if (isOpen) {
+          closeDrawer();
+        } else {
+          mobileDrawer.removeAttribute("hidden");
+          mobileMenuBtn.setAttribute("aria-expanded", "true");
+        }
+      });
+    }
+
+    document.addEventListener("click", (event) => {
+      const trigger = event.target.closest("[data-scroll-target]");
+      if (!trigger) return;
+      const selector = trigger.getAttribute("data-scroll-target");
+      if (!selector) return;
+      event.preventDefault();
+      closeDrawer();
+      smoothScrollTo(selector);
+    });
+  }
+
+  /* ==========================================================================
+     HERO SPOTLIGHT DECK
+     ========================================================================== */
+  const spotlightMods = (data.spotlightIds || [])
+    .map((id) => data.mods.find((m) => m.id === id))
+    .filter(Boolean);
+
+  function renderSpotlight(direction) {
+    if (!spotlightMods.length || !spotlightImg) return;
+    const mod = spotlightMods[state.spotlightIndex % spotlightMods.length];
+
+    const applyContent = () => {
+      spotlightImg.src = mod.thumb;
+      spotlightImg.alt = mod.thumbAlt;
+      spotlightImg.classList.toggle("img-contain", mod.thumbFit === "contain");
+      spotlightImg.style.backgroundColor = mod.thumbFit === "contain" && mod.thumbBg ? mod.thumbBg : "";
+      spotlightKicker.textContent = mod.kicker || `${mod.gameLabel} · ${mod.platform}`;
+      spotlightTitle.textContent = mod.title;
+      spotlightLink.href = mod.url;
+    };
+
+    if (window.gsap && direction && !reducedMotionQuery.matches) {
+      const xOffset = direction > 0 ? 28 : -28;
+      applyContent();
+      gsap.fromTo(
+        ".spotlight-media, .spotlight-body > div:first-child",
+        { x: xOffset, opacity: 0.35 },
+        { x: 0, opacity: 1, duration: 0.32, ease: "power2.out", clearProps: "transform,opacity" }
       );
+    } else {
+      applyContent();
+    }
+  }
 
-      var thumbWrap = document.createElement("div");
-      thumbWrap.className = "mod-thumb-wrap";
-      if (mod.thumbBg) thumbWrap.style.backgroundColor = mod.thumbBg;
+  function initSpotlight() {
+    if (!spotlightMods.length) return;
+    renderSpotlight(0);
 
-      var thumbImg = document.createElement("img");
-      thumbImg.className = mod.thumbFit === "contain" ? "mod-thumb mod-thumb--contain" : "mod-thumb";
-      thumbImg.src = mod.thumbnail;
-      thumbImg.alt = mod.thumbnailAlt;
-      thumbImg.loading = "lazy";
-      thumbWrap.appendChild(thumbImg);
-
-      var body = document.createElement("div");
-      body.className = "mod-body";
-
-      var bodyTop = document.createElement("div");
-      var metaRow = document.createElement("div");
-      metaRow.className = "mod-meta-row";
-
-      var tag = document.createElement("span");
-      tag.className = "tag";
-      var dot = document.createElement("span");
-      dot.className = "tag-dot tag-dot--" + mod.game;
-      dot.setAttribute("aria-hidden", "true");
-      var tagText = document.createElement("span");
-      tagText.textContent = mod.gameLabel;
-      tag.appendChild(dot);
-      tag.appendChild(tagText);
-
-      var platform = document.createElement("span");
-      platform.className = "mod-platform";
-      platform.textContent = mod.platform;
-
-      metaRow.appendChild(tag);
-      metaRow.appendChild(platform);
-
-      var title = document.createElement("h3");
-      title.className = "mod-title";
-      title.textContent = mod.title;
-
-      var desc = document.createElement("p");
-      desc.className = "mod-desc";
-      desc.textContent = mod.description;
-
-      bodyTop.appendChild(metaRow);
-      bodyTop.appendChild(title);
-      bodyTop.appendChild(desc);
-
-      var actions = document.createElement("div");
-      actions.className = "mod-actions";
-
-      var previewBtn = document.createElement("button");
-      previewBtn.type = "button";
-      previewBtn.className = "btn btn-outline btn-compact";
-      previewBtn.textContent = "Preview";
-      previewBtn.addEventListener("click", function () {
-        if (!didDrag) openModDialog(mod);
-      });
-
-      var downloadLink = document.createElement("a");
-      downloadLink.className = "btn btn-accent btn-compact";
-      downloadLink.href = mod.url;
-      downloadLink.target = "_blank";
-      downloadLink.rel = "noopener noreferrer";
-      var dlText = document.createElement("span");
-      dlText.textContent = mod.ctaLabel;
-      downloadLink.appendChild(dlText);
-      downloadLink.appendChild(createExternalIcon());
-
-      actions.appendChild(previewBtn);
-      actions.appendChild(downloadLink);
-
-      body.appendChild(bodyTop);
-      body.appendChild(actions);
-
-      card.appendChild(thumbWrap);
-      card.appendChild(body);
-      frag.appendChild(card);
+    spotlightPrev.addEventListener("click", () => {
+      state.spotlightIndex = (state.spotlightIndex - 1 + spotlightMods.length) % spotlightMods.length;
+      renderSpotlight(-1);
     });
 
-    modsTrack.appendChild(frag);
-    Object.keys(counts).forEach(function (key) {
-      var badge = document.querySelector('[data-count-for="' + key + '"]');
-      if (badge) badge.textContent = String(counts[key]);
+    spotlightNext.addEventListener("click", () => {
+      state.spotlightIndex = (state.spotlightIndex + 1) % spotlightMods.length;
+      renderSpotlight(1);
     });
   }
 
-  function renderReelHighlights() {
-    var frag = document.createDocumentFragment();
-    data.creator.youtube.highlights.forEach(function (item) {
-      var row = document.createElement("a");
-      row.className = "reel-topic-row";
-      row.href = item.url;
-      row.target = "_blank";
-      row.rel = "noopener noreferrer";
+  /* ==========================================================================
+     MODS CATALOG RENDERING, FILTERS, DRAG STRIP & FLIP GRID
+     ========================================================================== */
+  function buildModCardHtml(mod) {
+    const containClass = mod.thumbFit === "contain" ? " mod-thumb--contain" : "";
+    const bgStyle = mod.thumbFit === "contain" && mod.thumbBg ? ` style="background-color:${escapeHtml(mod.thumbBg)}"` : "";
+    const searchIndex = `${mod.title} ${mod.gameLabel} ${mod.platform} ${mod.summary}`.toLowerCase();
 
-      var left = document.createElement("div");
-      var t = document.createElement("p");
-      t.className = "marquee-title";
-      t.textContent = item.title;
-      var s = document.createElement("p");
-      s.className = "marquee-sub";
-      s.textContent = item.topic + " · Watch on YouTube";
-      left.appendChild(t);
-      left.appendChild(s);
-
-      row.appendChild(left);
-      row.appendChild(createExternalIcon());
-      frag.appendChild(row);
-    });
-    reelHighlights.appendChild(frag);
+    return `
+      <article class="mod-card" data-id="${escapeHtml(mod.id)}" data-game="${escapeHtml(mod.game)}" data-search="${escapeHtml(searchIndex)}">
+        <div class="mod-thumb-wrap"${bgStyle}>
+          <img class="mod-thumb${containClass}" src="${escapeHtml(mod.thumb)}" alt="${escapeHtml(mod.thumbAlt)}" loading="lazy" />
+        </div>
+        <div class="mod-body">
+          <div>
+            <div class="mod-meta-row">
+              <span class="tag">
+                <span class="tag-dot tag-dot--${escapeHtml(mod.game)}" aria-hidden="true"></span>
+                <span>${escapeHtml(mod.gameLabel)}</span>
+              </span>
+              <span class="mod-platform">${escapeHtml(mod.platform)}</span>
+            </div>
+            <h3 class="mod-title">${escapeHtml(mod.title)}</h3>
+            <p class="mod-desc">${escapeHtml(mod.summary)}</p>
+          </div>
+          <div class="mod-actions">
+            <button class="btn btn-surface btn-compact" type="button" data-preview-id="${escapeHtml(mod.id)}">Preview</button>
+            <a class="btn btn-cyan btn-compact" href="${escapeHtml(mod.url)}" target="_blank" rel="noopener noreferrer">Download ${externalArrowSvg}</a>
+          </div>
+        </div>
+      </article>
+    `;
   }
 
-  function renderGamePacks() {
-    var frag = document.createDocumentFragment();
-    data.gamePacks.forEach(function (pack) {
-      var card = document.createElement("article");
-      card.className = "pack-card";
+  function renderMods() {
+    if (!modsTrack) return;
+    modsTrack.innerHTML = data.mods.map(buildModCardHtml).join("");
 
-      var bg = document.createElement("div");
-      bg.className = "pack-bg";
-      var img = document.createElement("img");
-      img.src = pack.thumb;
-      img.alt = pack.thumbAlt;
-      img.loading = "lazy";
-      bg.appendChild(img);
+    const counts = {
+      all: data.mods.length,
+      gta5: data.mods.filter((m) => m.game === "gta5").length,
+      gtasa: data.mods.filter((m) => m.game === "gtasa").length,
+      minecraft: data.mods.filter((m) => m.game === "minecraft").length
+    };
 
-      var scrim = document.createElement("div");
-      scrim.className = "pack-scrim";
-      scrim.setAttribute("aria-hidden", "true");
+    Object.entries(counts).forEach(([key, value]) => {
+      const span = document.querySelector(`[data-count-for="${key}"]`);
+      if (span) span.textContent = String(value);
+    });
+  }
 
-      var badge = document.createElement("span");
-      badge.className = "pack-badge";
-      badge.textContent = pack.badge;
+  function applyFilters() {
+    if (!modsTrack) return;
+    const query = state.search.trim().toLowerCase();
+    const cards = Array.from(modsTrack.querySelectorAll(".mod-card"));
+    let visibleCount = 0;
 
-      var content = document.createElement("div");
-      content.className = "pack-content";
+    cards.forEach((card) => {
+      const matchesGame = state.filter === "all" || card.getAttribute("data-game") === state.filter;
+      const hay = card.getAttribute("data-search") || "";
+      const matchesSearch = !query || hay.includes(query);
+      const show = matchesGame && matchesSearch;
 
-      var title = document.createElement("h3");
-      title.className = "pack-title";
-      title.textContent = pack.title;
+      if (show) {
+        card.removeAttribute("hidden");
+        visibleCount += 1;
+      } else {
+        card.setAttribute("hidden", "");
+      }
+    });
 
-      var sub = document.createElement("p");
-      sub.className = "pack-sub";
-      sub.textContent = pack.subtitle;
+    if (resultCount) {
+      resultCount.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? "mod" : "mods"}`;
+    }
 
-      var desc = document.createElement("p");
-      desc.className = "pack-desc";
-      desc.textContent = pack.description;
+    if (modsEmpty) {
+      if (visibleCount === 0) {
+        modsEmpty.removeAttribute("hidden");
+        modsTrack.setAttribute("hidden", "");
+      } else {
+        modsEmpty.setAttribute("hidden", "");
+        modsTrack.removeAttribute("hidden");
+      }
+    }
 
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn btn-outline btn-compact";
-      btn.textContent = "Filter " + pack.title + " Mods";
-      btn.addEventListener("click", function () {
-        setActiveFilter(pack.game);
-        scrollToTarget("#mods");
+    updateTrackButtons();
+  }
+
+  function setFilter(gameKey, scrollIntoMods) {
+    state.filter = gameKey;
+
+    if (filterTabs) {
+      filterTabs.querySelectorAll(".filter-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-filter") === gameKey;
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+    }
+
+    applyFilters();
+
+    if (modsTrack && !state.isGrid) {
+      modsTrack.scrollLeft = 0;
+    }
+
+    if (scrollIntoMods) {
+      smoothScrollTo("#mods");
+    }
+  }
+
+  function updateTrackButtons() {
+    if (!trackPrev || !trackNext || !modsTrack || !trackFooter) return;
+    if (state.isGrid) {
+      trackFooter.setAttribute("hidden", "");
+      return;
+    }
+    trackFooter.removeAttribute("hidden");
+    const maxScroll = Math.max(0, modsTrack.scrollWidth - modsTrack.clientWidth);
+    trackPrev.disabled = modsTrack.scrollLeft <= 4;
+    trackNext.disabled = modsTrack.scrollLeft >= maxScroll - 4 || maxScroll <= 4;
+  }
+
+  function initModControls() {
+    if (filterTabs) {
+      filterTabs.addEventListener("click", (event) => {
+        const btn = event.target.closest(".filter-btn");
+        if (!btn) return;
+        const filterKey = btn.getAttribute("data-filter") || "all";
+        setFilter(filterKey, false);
+      });
+    }
+
+    document.addEventListener("click", (event) => {
+      const quickBtn = event.target.closest("[data-quick-game]");
+      if (!quickBtn) return;
+      const filterKey = quickBtn.getAttribute("data-quick-game") || "all";
+      setFilter(filterKey, true);
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener("input", () => {
+        state.search = searchInput.value;
+        applyFilters();
+      });
+    }
+
+    if (resetFiltersBtn) {
+      resetFiltersBtn.addEventListener("click", () => {
+        state.search = "";
+        if (searchInput) searchInput.value = "";
+        setFilter("all", false);
+      });
+    }
+
+    if (toggleLayoutBtn && modsTrack) {
+      toggleLayoutBtn.addEventListener("click", () => {
+        const useFlip = window.gsap && window.Flip && !reducedMotionQuery.matches;
+        const flipState = useFlip ? Flip.getState(".mod-card:not([hidden])") : null;
+
+        state.isGrid = !state.isGrid;
+        modsTrack.classList.toggle("is-grid", state.isGrid);
+        toggleLayoutBtn.textContent = state.isGrid ? "Strip View" : "Grid View";
+        toggleLayoutBtn.setAttribute("aria-pressed", state.isGrid ? "true" : "false");
+        updateTrackButtons();
+
+        if (flipState) {
+          Flip.from(flipState, {
+            duration: 0.42,
+            ease: "power2.out",
+            stagger: 0.02,
+            absolute: false,
+            onComplete: () => {
+              if (window.ScrollTrigger) ScrollTrigger.refresh();
+            }
+          });
+        }
+      });
+    }
+
+    /* Horizontal Arrow Step Controls */
+    if (trackPrev && trackNext && modsTrack) {
+      const scrollStep = () => {
+        const firstCard = modsTrack.querySelector(".mod-card:not([hidden])");
+        return firstCard ? firstCard.getBoundingClientRect().width + 20 : 340;
+      };
+
+      trackPrev.addEventListener("click", () => {
+        modsTrack.scrollBy({ left: -scrollStep(), behavior: reducedMotionQuery.matches ? "auto" : "smooth" });
       });
 
-      content.appendChild(title);
-      content.appendChild(sub);
-      content.appendChild(desc);
-      content.appendChild(btn);
+      trackNext.addEventListener("click", () => {
+        modsTrack.scrollBy({ left: scrollStep(), behavior: reducedMotionQuery.matches ? "auto" : "smooth" });
+      });
 
-      card.appendChild(bg);
-      card.appendChild(scrim);
-      card.appendChild(badge);
-      card.appendChild(content);
-      frag.appendChild(card);
+      modsTrack.addEventListener("scroll", updateTrackButtons, { passive: true });
+      window.addEventListener("resize", updateTrackButtons);
+    }
+
+    /* Mouse Drag-to-Slide on horizontal track */
+    if (modsTrack) {
+      let dragging = false;
+      let startX = 0;
+      let initialScroll = 0;
+
+      modsTrack.addEventListener("mousedown", (event) => {
+        if (state.isGrid || event.button !== 0) return;
+        if (event.target.closest("a, button, input")) return;
+        dragging = true;
+        startX = event.pageX;
+        initialScroll = modsTrack.scrollLeft;
+        modsTrack.classList.add("is-dragging");
+      });
+
+      window.addEventListener("mousemove", (event) => {
+        if (!dragging) return;
+        event.preventDefault();
+        const delta = event.pageX - startX;
+        modsTrack.scrollLeft = initialScroll - delta;
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (!dragging) return;
+        dragging = false;
+        modsTrack.classList.remove("is-dragging");
+      });
+    }
+  }
+
+  /* ==========================================================================
+     MOD PREVIEW DIALOG
+     ========================================================================== */
+  function initDialog() {
+    if (!modDialog) return;
+
+    document.addEventListener("click", (event) => {
+      const previewBtn = event.target.closest("[data-preview-id]");
+      if (!previewBtn) return;
+      const modId = previewBtn.getAttribute("data-preview-id");
+      const mod = data.mods.find((m) => m.id === modId);
+      if (!mod) return;
+
+      dialogImg.src = mod.thumb;
+      dialogImg.alt = mod.thumbAlt;
+      dialogImg.classList.toggle("img-contain", mod.thumbFit === "contain");
+      dialogImg.style.backgroundColor = mod.thumbFit === "contain" && mod.thumbBg ? mod.thumbBg : "";
+      dialogMeta.textContent = `${mod.gameLabel} · ${mod.platform}`;
+      dialogTitle.textContent = mod.title;
+      dialogDesc.textContent = mod.summary;
+      dialogLink.href = mod.url;
+
+      modDialog.showModal();
     });
-    packsGrid.appendChild(frag);
+
+    if (dialogClose) {
+      dialogClose.addEventListener("click", () => modDialog.close());
+    }
+
+    modDialog.addEventListener("click", (event) => {
+      if (event.target === modDialog) {
+        modDialog.close();
+      }
+    });
+  }
+
+  /* ==========================================================================
+     YOUTUBE, STICKY GAME WORLDS, PLATFORMS, TICKER & SOCIALS RENDERING
+     ========================================================================== */
+  function renderYoutubeTopics() {
+    if (!youtubeTopicsEl || !data.youtube) return;
+    youtubeTopicsEl.innerHTML = data.youtube.topics
+      .map(
+        (topic) => `
+          <a class="youtube-topic-row" href="${escapeHtml(topic.url)}" target="_blank" rel="noopener noreferrer">
+            <div>
+              <h3 class="topic-title">${escapeHtml(topic.title)}</h3>
+              <p class="topic-sub">${escapeHtml(topic.sub)}</p>
+            </div>
+            ${externalArrowSvg}
+          </a>
+        `
+      )
+      .join("");
+  }
+
+  function renderGameStack() {
+    if (!gamesStackEl || !data.gamePacks) return;
+    gamesStackEl.innerHTML = data.gamePacks
+      .map((pack) => {
+        const containClass = pack.thumbFit === "contain" ? " img-contain" : "";
+        const bgStyle = pack.thumbFit === "contain" && pack.thumbBg ? ` style="background-color:${escapeHtml(pack.thumbBg)}"` : "";
+        return `
+          <article class="game-row-card">
+            <img class="game-row-thumb${containClass}"${bgStyle} src="${escapeHtml(pack.thumb)}" alt="${escapeHtml(pack.thumbAlt)}" loading="lazy" />
+            <div>
+              <p class="game-row-badge">${escapeHtml(pack.badge)}</p>
+              <h3 class="game-row-title">${escapeHtml(pack.title)}</h3>
+              <p class="game-row-desc">${escapeHtml(pack.desc)}</p>
+              <button class="btn btn-surface btn-compact" type="button" data-quick-game="${escapeHtml(pack.id)}">${escapeHtml(pack.cta)}</button>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
   }
 
   function renderPlatforms() {
-    var frag = document.createDocumentFragment();
-    data.platforms.forEach(function (p) {
-      var row = document.createElement("a");
-      row.className = "process-row";
-      row.href = p.url;
-      row.target = "_blank";
-      row.rel = "noopener noreferrer";
-
-      var num = document.createElement("span");
-      num.className = "process-num";
-      num.textContent = p.num;
-
-      var colName = document.createElement("div");
-      var name = document.createElement("h3");
-      name.className = "process-name";
-      name.textContent = p.name;
-      var handle = document.createElement("p");
-      handle.className = "process-handle";
-      handle.textContent = "Profile: " + p.handle;
-      colName.appendChild(name);
-      colName.appendChild(handle);
-
-      var desc = document.createElement("p");
-      desc.className = "process-desc";
-      desc.textContent = p.games;
-
-      var thumb = document.createElement("img");
-      thumb.className = "process-thumb";
-      if (p.thumbFit === "contain") {
-        thumb.style.objectFit = "contain";
-        thumb.style.padding = "0.25rem";
-        thumb.style.backgroundColor = p.thumbBg || "#050507";
-      }
-      thumb.src = p.thumb;
-      thumb.alt = p.name + " showcase thumbnail";
-      thumb.loading = "lazy";
-
-      row.appendChild(num);
-      row.appendChild(colName);
-      row.appendChild(desc);
-      row.appendChild(thumb);
-      frag.appendChild(row);
-    });
-    processList.appendChild(frag);
+    if (!platformsGridEl || !data.platforms) return;
+    platformsGridEl.innerHTML = data.platforms
+      .map((plat) => {
+        const containClass = plat.thumbFit === "contain" ? " img-contain" : "";
+        const bgStyle = plat.thumbFit === "contain" && plat.thumbBg ? ` style="background-color:${escapeHtml(plat.thumbBg)}"` : "";
+        return `
+          <a class="platform-card" href="${escapeHtml(plat.url)}" target="_blank" rel="noopener noreferrer">
+            <div>
+              <img class="platform-thumb${containClass}"${bgStyle} src="${escapeHtml(plat.thumb)}" alt="${escapeHtml(plat.thumbAlt)}" loading="lazy" />
+              <h3 class="platform-name">${escapeHtml(plat.name)}</h3>
+              <p class="platform-meta">${escapeHtml(plat.meta)}</p>
+            </div>
+            <span class="platform-link-label">Open Profile ${externalArrowSvg}</span>
+          </a>
+        `;
+      })
+      .join("");
   }
 
-  function renderMarquee(container, items) {
-    var frag = document.createDocumentFragment();
-    // Duplicate twice for seamless infinite horizontal sliding
-    var doubled = items.concat(items);
-    doubled.forEach(function (item) {
-      var card = document.createElement("a");
-      card.className = item.accent ? "marquee-card marquee-card--accent" : "marquee-card";
-      card.href = item.url;
-      card.target = "_blank";
-      card.rel = "noopener noreferrer";
+  function renderTicker() {
+    if (!tickerTrackEl || !data.tickerItems) return;
+    const oneSet = data.tickerItems
+      .map(
+        (item) => `
+          <a class="ticker-item" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
+            <span class="ticker-dot" aria-hidden="true"></span>
+            <span>${escapeHtml(item.label)}</span>
+          </a>
+        `
+      )
+      .join("");
 
-      var top = document.createElement("div");
-      var stat = document.createElement("p");
-      stat.className = "marquee-stat";
-      stat.textContent = item.stat;
-      var label = document.createElement("p");
-      label.className = "marquee-label";
-      label.textContent = item.label;
-      top.appendChild(stat);
-      top.appendChild(label);
-
-      var quote = document.createElement("p");
-      quote.className = "marquee-quote";
-      quote.textContent = item.quote;
-
-      var foot = document.createElement("div");
-      foot.className = "marquee-foot";
-      var footTitle = document.createElement("p");
-      footTitle.className = "marquee-title";
-      footTitle.textContent = item.footer;
-      var footSub = document.createElement("p");
-      footSub.className = "marquee-sub";
-      footSub.textContent = item.sub;
-      foot.appendChild(footTitle);
-      foot.appendChild(footSub);
-
-      card.appendChild(top);
-      card.appendChild(quote);
-      card.appendChild(foot);
-      frag.appendChild(card);
-    });
-    container.appendChild(frag);
+    /* Duplicate once for seamless -50% GSAP horizontal sliding loop */
+    tickerTrackEl.innerHTML = oneSet + `<span aria-hidden="true" style="display:contents;">${oneSet}</span>`;
   }
 
   function renderSocials() {
-    var frag = document.createDocumentFragment();
-    data.socials.forEach(function (s) {
-      var card = document.createElement("div");
-      card.className = "social-card";
+    if (!socialsGridEl || !data.socials) return;
+    socialsGridEl.innerHTML = data.socials
+      .map(
+        (social) => `
+          <div class="social-card">
+            <div>
+              <h3 class="social-name">${escapeHtml(social.name)}</h3>
+              <p class="social-detail">${escapeHtml(social.detail)}</p>
+            </div>
+            <div class="social-btns">
+              <button class="btn btn-surface btn-compact" type="button" data-copy-text="${escapeHtml(social.copyValue)}">${escapeHtml(social.copyLabel)}</button>
+              <a class="btn btn-cyan btn-compact" href="${escapeHtml(social.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(social.openLabel)} ${externalArrowSvg}</a>
+            </div>
+          </div>
+        `
+      )
+      .join("");
 
-      var left = document.createElement("div");
-      var name = document.createElement("h3");
-      name.className = "social-name";
-      name.textContent = s.name;
-      var detail = document.createElement("p");
-      detail.className = "social-detail";
-      detail.textContent = s.detail;
-      left.appendChild(name);
-      left.appendChild(detail);
-
-      var btns = document.createElement("div");
-      btns.className = "social-btns";
-
-      var copyBtn = document.createElement("button");
-      copyBtn.type = "button";
-      copyBtn.className = "btn btn-outline btn-compact";
-      copyBtn.textContent = s.copyLabel;
-      copyBtn.addEventListener("click", function () {
-        copyToClipboard(s.copyValue, copyBtn, s.copyLabel, s.name);
-      });
-
-      var openLink = document.createElement("a");
-      openLink.className = "btn btn-accent btn-compact";
-      openLink.href = s.url;
-      openLink.target = "_blank";
-      openLink.rel = "noopener noreferrer";
-      var span = document.createElement("span");
-      span.textContent = s.actionLabel;
-      openLink.appendChild(span);
-      openLink.appendChild(createExternalIcon());
-
-      btns.appendChild(copyBtn);
-      btns.appendChild(openLink);
-
-      card.appendChild(left);
-      card.appendChild(btns);
-      frag.appendChild(card);
-    });
-    socialsRow.appendChild(frag);
-  }
-
-  /* ========================================================================
-     MOD FILTER, DRAG-TO-SLIDE, FLIP GRID TOGGLE & PREVIEW DIALOG
-     ======================================================================== */
-  function updateTrackButtons() {
-    if (state.isGrid) {
-      trackPrev.disabled = true;
-      trackNext.disabled = true;
-      return;
-    }
-    var maxScroll = Math.max(0, modsTrack.scrollWidth - modsTrack.clientWidth - 2);
-    trackPrev.disabled = modsTrack.scrollLeft <= 2;
-    trackNext.disabled = modsTrack.scrollLeft >= maxScroll;
-  }
-
-  function slideTrackBy(dir) {
-    if (state.isGrid) return;
-    var firstVisible = modsTrack.querySelector(".mod-card:not([hidden])");
-    var step = firstVisible ? firstVisible.getBoundingClientRect().width + 20 : 360;
-    var targetX = Math.max(
-      0,
-      Math.min(modsTrack.scrollWidth - modsTrack.clientWidth, modsTrack.scrollLeft + dir * step)
-    );
-
-    if (!reduceMotion && window.gsap && window.ScrollToPlugin) {
-      window.gsap.to(modsTrack, {
-        duration: 0.36,
-        ease: "power2.out",
-        scrollTo: { x: targetX },
-        onComplete: updateTrackButtons
-      });
-    } else {
-      modsTrack.scrollLeft = targetX;
-      updateTrackButtons();
-    }
-  }
-
-  function applyFilter() {
-    var cards = Array.prototype.slice.call(modsTrack.querySelectorAll(".mod-card"));
-    var q = state.query.trim().toLowerCase();
-    var flipState = !reduceMotion && window.gsap && window.Flip ? window.Flip.getState(cards) : null;
-
-    var visibleCount = 0;
-    cards.forEach(function (card) {
-      var gameMatch = state.filter === "all" || card.getAttribute("data-game") === state.filter;
-      var queryMatch = !q || card.getAttribute("data-search").indexOf(q) !== -1;
-      var show = gameMatch && queryMatch;
-      card.hidden = !show;
-      if (show) visibleCount += 1;
-    });
-
-    modsTrack.hidden = visibleCount === 0;
-    modsEmpty.hidden = visibleCount > 0;
-    modsTrack.scrollLeft = 0;
-    resultCount.textContent =
-      (state.isGrid ? "Click a card to preview · " : "Drag the row · Click a card to preview · ") +
-      (visibleCount === 1 ? "Showing 1 release" : "Showing " + visibleCount + " releases");
-
-    updateTrackButtons();
-
-    if (flipState) {
-      window.Flip.from(flipState, {
-        duration: 0.28,
-        ease: "power2.out",
-        scale: false,
-        stagger: 0.02,
-        onComplete: function () {
-          if (window.ScrollTrigger) window.ScrollTrigger.refresh();
-        }
-      });
-    } else if (window.ScrollTrigger) {
-      window.ScrollTrigger.refresh();
-    }
-  }
-
-  function setActiveFilter(nextFilter) {
-    state.filter = nextFilter;
-    filterTabs.forEach(function (tab) {
-      tab.setAttribute("aria-selected", tab.getAttribute("data-filter") === nextFilter ? "true" : "false");
-    });
-    applyFilter();
-  }
-
-  function setupModInteractions() {
-    filterTabs.forEach(function (tab, idx) {
-      tab.addEventListener("click", function () {
-        setActiveFilter(tab.getAttribute("data-filter"));
-      });
-      tab.addEventListener("keydown", function (e) {
-        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-          e.preventDefault();
-          var dir = e.key === "ArrowRight" ? 1 : -1;
-          var nextIdx = (idx + dir + filterTabs.length) % filterTabs.length;
-          filterTabs[nextIdx].focus();
-          setActiveFilter(filterTabs[nextIdx].getAttribute("data-filter"));
-        }
-      });
-    });
-
-    searchInput.addEventListener("input", function () {
-      state.query = searchInput.value;
-      applyFilter();
-    });
-
-    resetBtn.addEventListener("click", function () {
-      state.query = "";
-      searchInput.value = "";
-      setActiveFilter("all");
-    });
-
-    trackPrev.addEventListener("click", function () { slideTrackBy(-1); });
-    trackNext.addEventListener("click", function () { slideTrackBy(1); });
-
-    toggleLayoutBtn.addEventListener("click", function () {
-      var cards = Array.prototype.slice.call(modsTrack.querySelectorAll(".mod-card"));
-      var flipState = !reduceMotion && window.gsap && window.Flip ? window.Flip.getState(cards) : null;
-      state.isGrid = !state.isGrid;
-      modsTrack.classList.toggle("is-grid", state.isGrid);
-      toggleLayoutBtn.setAttribute("aria-pressed", state.isGrid ? "true" : "false");
-      toggleLayoutBtn.textContent = state.isGrid ? "Slide Row" : "Enlarge Grid";
-      applyFilter();
-      if (flipState) {
-        window.Flip.from(flipState, { duration: 0.35, ease: "power2.out", scale: false });
-      }
-    });
-
-    // Mouse drag-to-slide on horizontal row
-    var isDown = false;
-    var startX = 0;
-    var scrollLeftStart = 0;
-
-    modsTrack.addEventListener("mousedown", function (e) {
-      if (state.isGrid || e.target.closest("a, button")) return;
-      isDown = true;
-      didDrag = false;
-      startX = e.pageX - modsTrack.offsetLeft;
-      scrollLeftStart = modsTrack.scrollLeft;
-      modsTrack.classList.add("is-dragging");
-    });
-
-    window.addEventListener("mousemove", function (e) {
-      if (!isDown) return;
-      var x = e.pageX - modsTrack.offsetLeft;
-      var walk = x - startX;
-      if (Math.abs(walk) > 6) didDrag = true;
-      modsTrack.scrollLeft = scrollLeftStart - walk * 1.25;
-    });
-
-    window.addEventListener("mouseup", function () {
-      if (!isDown) return;
-      isDown = false;
-      modsTrack.classList.remove("is-dragging");
-      setTimeout(function () { didDrag = false; }, 50);
-    });
-
-    modsTrack.addEventListener("scroll", updateTrackButtons, { passive: true });
-    window.addEventListener("resize", updateTrackButtons);
-    updateTrackButtons();
-  }
-
-  function openModDialog(mod) {
-    dialogImg.src = mod.thumbnail;
-    dialogImg.alt = mod.thumbnailAlt;
-    dialogImg.style.objectFit = mod.thumbFit === "contain" ? "contain" : "cover";
-    dialogImg.style.backgroundColor = mod.thumbBg || "transparent";
-    dialogMeta.textContent = mod.gameLabel + " · " + mod.platform;
-    dialogTitle.textContent = mod.title;
-    dialogDesc.textContent = mod.description;
-    dialogLink.href = mod.url;
-    dialogLink.textContent = mod.ctaLabel;
-    if (modDialog.showModal) modDialog.showModal();
-  }
-
-  function setupDialog() {
-    dialogClose.addEventListener("click", function () {
-      modDialog.close();
-    });
-    modDialog.addEventListener("click", function (e) {
-      if (e.target === modDialog) modDialog.close();
-    });
-  }
-
-  /* ========================================================================
-     MENU OVERLAY, THEME TOGGLE, SCROLL LINKS & CLIPBOARD
-     ======================================================================== */
-  function openMenu() {
-    menuOverlay.hidden = false;
-    menuOpenBtn.setAttribute("aria-expanded", "true");
-    menuCloseBtn.focus();
-  }
-
-  function closeMenu() {
-    menuOverlay.hidden = true;
-    menuOpenBtn.setAttribute("aria-expanded", "false");
-  }
-
-  function setupMenu() {
-    menuOpenBtn.addEventListener("click", openMenu);
-    menuCloseBtn.addEventListener("click", function () {
-      closeMenu();
-      menuOpenBtn.focus();
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !menuOverlay.hidden) {
-        closeMenu();
-        menuOpenBtn.focus();
-      }
-    });
-  }
-
-  function scrollToTarget(targetSel) {
-    var el = targetSel ? document.querySelector(targetSel) : null;
-    if (!el) return;
-    if (!reduceMotion && window.gsap && window.ScrollToPlugin) {
-      window.gsap.to(window, { duration: 0.65, ease: "power2.inOut", scrollTo: { y: el, offsetY: 64 } });
-    } else {
-      el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
-    }
-  }
-
-  function setupScrollLinks() {
-    Array.prototype.slice.call(document.querySelectorAll("[data-scroll-target]")).forEach(function (link) {
-      link.addEventListener("click", function (e) {
-        e.preventDefault();
-        if (!menuOverlay.hidden) closeMenu();
-        scrollToTarget(link.getAttribute("data-scroll-target"));
-      });
-    });
-  }
-
-  function applyTheme(theme) {
-    var isLight = theme === "light";
-    if (isLight) {
-      document.documentElement.setAttribute("data-theme", "light");
-      moonIcon.removeAttribute("hidden");
-      sunIcon.setAttribute("hidden", "");
-    } else {
-      document.documentElement.removeAttribute("data-theme");
-      moonIcon.setAttribute("hidden", "");
-      sunIcon.removeAttribute("hidden");
-    }
-    themeToggle.setAttribute("aria-pressed", isLight ? "false" : "true");
-    themeToggle.setAttribute("aria-label", isLight ? "Switch to dark theme" : "Switch to light theme");
-  }
-
-  function setupTheme() {
-    var saved = null;
-    try {
-      saved = localStorage.getItem("sujal-hub-theme");
-    } catch (e) {
-      saved = null;
-    }
-    applyTheme(saved === "light" ? "light" : "dark");
-
-    themeToggle.addEventListener("click", function () {
-      var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-      applyTheme(next);
+    socialsGridEl.addEventListener("click", async (event) => {
+      const btn = event.target.closest("[data-copy-text]");
+      if (!btn) return;
+      const text = btn.getAttribute("data-copy-text") || "";
       try {
-        localStorage.setItem("sujal-hub-theme", next);
-      } catch (e) {}
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast(`Copied: ${text}`);
+        } else {
+          showToast(text);
+        }
+      } catch (err) {
+        showToast(text);
+      }
     });
   }
 
-  function showToast(msg) {
-    toastEl.textContent = msg;
-    toastEl.hidden = false;
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2200);
-  }
-
-  function copyToClipboard(text, btn, defaultLabel, itemName) {
-    var finish = function () {
-      btn.textContent = "Copied";
-      showToast(itemName + " copied");
-      setTimeout(function () { btn.textContent = defaultLabel; }, 1600);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(finish, function () { finish(); });
-    } else {
-      var area = document.createElement("textarea");
-      area.value = text;
-      area.style.position = "fixed";
-      area.style.opacity = "0";
-      document.body.appendChild(area);
-      area.select();
-      try { document.execCommand("copy"); } finally { document.body.removeChild(area); }
-      finish();
-    }
-  }
-
-  /* ========================================================================
-     GSAP SCROLL-DRIVEN SLIDING CHOREOGRAPHY (Sami Okafor Motion Style)
-     ======================================================================== */
-  function setupGsap() {
+  /* ==========================================================================
+     GSAP SLIDING MOTION & SCROLLTRIGGER ARCHITECTURE (with prefers-reduced-motion)
+     ========================================================================== */
+  function initGsapMotion() {
     if (!window.gsap) return;
-    var gsap = window.gsap;
-    var plugins = [];
-    if (window.ScrollTrigger) plugins.push(window.ScrollTrigger);
-    if (window.Flip) plugins.push(window.Flip);
-    if (window.ScrollToPlugin) plugins.push(window.ScrollToPlugin);
-    if (plugins.length) gsap.registerPlugin.apply(gsap, plugins);
 
-    gsap.defaults({ duration: 0.45, ease: "power2.out" });
+    const plugins = [];
+    if (window.ScrollTrigger) plugins.push(ScrollTrigger);
+    if (window.Flip) plugins.push(Flip);
+    if (window.ScrollToPlugin) plugins.push(ScrollToPlugin);
+    if (plugins.length) gsap.registerPlugin(...plugins);
 
-    var mm = gsap.matchMedia();
-    mm.add(
-      {
-        reduced: "(prefers-reduced-motion: reduce)",
-        fullMotion: "(prefers-reduced-motion: no-preference)"
-      },
-      function (context) {
-        reduceMotion = Boolean(context.conditions.reduced);
-        if (reduceMotion) return;
+    const mm = gsap.matchMedia();
 
-        // 1. Hero Entrance Timeline
-        gsap.timeline().from("[data-hero-anim]", {
-          opacity: 0,
-          y: 18,
-          stagger: 0.09,
-          clearProps: "transform,opacity"
-        });
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      /* Above-fold staggered hero slide entrance */
+      gsap.from(".hero-copy > *, .hero-stage-stack > *", {
+        y: 18,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.06,
+        ease: "power2.out",
+        clearProps: "transform,opacity"
+      });
 
-        // 2. Hero interactive spotlight glow using gsap.quickTo()
-        var heroSection = document.getElementById("top");
-        var spotlight = document.getElementById("hero-spotlight");
-        if (heroSection && spotlight) {
-          var xTo = gsap.quickTo(spotlight, "x", { duration: 0.35, ease: "power3.out" });
-          var yTo = gsap.quickTo(spotlight, "y", { duration: 0.35, ease: "power3.out" });
-          heroSection.addEventListener("mouseenter", function () {
-            gsap.to(spotlight, { opacity: 1, duration: 0.3 });
-          });
-          heroSection.addEventListener("mouseleave", function () {
-            gsap.to(spotlight, { opacity: 0, duration: 0.3 });
-          });
-          heroSection.addEventListener("mousemove", function (e) {
-            xTo(e.clientX);
-            yTo(e.clientY);
-          });
+      /* Horizontal sliding card entrances (keeps opacity visible so nothing is trapped hidden) */
+      gsap.from(".mods-track .mod-card", {
+        x: 42,
+        duration: 0.52,
+        stagger: 0.05,
+        ease: "power2.out",
+        clearProps: "transform",
+        scrollTrigger: {
+          trigger: "#mods",
+          start: "top 86%",
+          once: true
         }
+      });
 
-        // 3. Scroll-scrubbed sliding pills inside Statement
-        if (window.ScrollTrigger) {
-          gsap.fromTo(
-            "[data-pill-slide='left']",
-            { x: -16 },
-            {
-              x: 16,
-              ease: "none",
-              scrollTrigger: { trigger: "#statement", start: "top 85%", end: "bottom 20%", scrub: 1 }
-            }
-          );
-          gsap.fromTo(
-            "[data-pill-slide='right']",
-            { x: 16 },
-            {
-              x: -16,
-              ease: "none",
-              scrollTrigger: { trigger: "#statement", start: "top 85%", end: "bottom 20%", scrub: 1 }
-            }
-          );
-
-          // 4. Sliding Numbered Platform Rows (01 - 05)
-          gsap.utils.toArray(".process-row").forEach(function (row, idx) {
-            gsap.from(row, {
-              x: idx % 2 === 0 ? -36 : 36,
-              duration: 0.55,
-              ease: "power2.out",
-              clearProps: "transform",
-              scrollTrigger: {
-                trigger: row,
-                start: "top 90%",
-                once: true
-              }
-            });
-          });
-
-          // 5. YouTube Stage parallax backdrop
-          gsap.to(".reel-bg img", {
-            yPercent: -8,
-            ease: "none",
-            scrollTrigger: { trigger: ".reel-stage", start: "top bottom", end: "bottom top", scrub: 1 }
-          });
-
-          // 6. Floating Tilted Collage Parallax in Finale
-          gsap.to(".float-1, .float-3", {
-            yPercent: -18,
-            ease: "none",
-            scrollTrigger: { trigger: ".finale-section", start: "top bottom", end: "bottom top", scrub: 1 }
-          });
-          gsap.to(".float-2, .float-4", {
-            yPercent: 18,
-            ease: "none",
-            scrollTrigger: { trigger: ".finale-section", start: "top bottom", end: "bottom top", scrub: 1 }
-          });
+      gsap.from(".youtube-topic-row", {
+        x: 34,
+        duration: 0.45,
+        stagger: 0.08,
+        ease: "power2.out",
+        clearProps: "transform",
+        scrollTrigger: {
+          trigger: "#youtube",
+          start: "top 84%",
+          once: true
         }
+      });
 
-        // 7. Dual opposing infinite horizontal sliding marquees (pause on hover)
-        var topTween = gsap.to(marqueeTop, {
+      gsap.from(".game-row-card", {
+        x: 36,
+        duration: 0.5,
+        stagger: 0.09,
+        ease: "power2.out",
+        clearProps: "transform",
+        scrollTrigger: {
+          trigger: "#games-stack",
+          start: "top 85%",
+          once: true
+        }
+      });
+
+      gsap.from(".platform-card", {
+        x: -28,
+        duration: 0.45,
+        stagger: 0.06,
+        ease: "power2.out",
+        clearProps: "transform",
+        scrollTrigger: {
+          trigger: "#platforms-grid",
+          start: "top 88%",
+          once: true
+        }
+      });
+
+      gsap.from(".social-card", {
+        x: 24,
+        duration: 0.45,
+        stagger: 0.06,
+        ease: "power2.out",
+        clearProps: "transform",
+        scrollTrigger: {
+          trigger: "#socials-grid",
+          start: "top 88%",
+          once: true
+        }
+      });
+
+      /* Subtle vertical frame parallax inside masked containers */
+      gsap.fromTo(
+        ".youtube-media-img",
+        { yPercent: -5 },
+        {
+          yPercent: 5,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".youtube-media-card",
+            start: "top bottom",
+            end: "bottom top",
+            scrub: true
+          }
+        }
+      );
+
+      gsap.fromTo(
+        ".footer-scenic-img",
+        { yPercent: -5 },
+        {
+          yPercent: 5,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".footer-scenic-card",
+            start: "top bottom",
+            end: "bottom top",
+            scrub: true
+          }
+        }
+      );
+
+      /* Continuous smooth horizontal sliding ticker */
+      if (tickerTrackEl) {
+        tickerTween = gsap.to(tickerTrackEl, {
           xPercent: -50,
-          duration: 28,
+          duration: 30,
           ease: "none",
           repeat: -1
         });
-        var botTween = gsap.fromTo(
-          marqueeBottom,
-          { xPercent: -50 },
-          { xPercent: 0, duration: 30, ease: "none", repeat: -1 }
-        );
 
-        marqueeTop.addEventListener("mouseenter", function () { topTween.pause(); });
-        marqueeTop.addEventListener("mouseleave", function () { topTween.play(); });
-        marqueeBottom.addEventListener("mouseenter", function () { botTween.pause(); });
-        marqueeBottom.addEventListener("mouseleave", function () { botTween.play(); });
+        const pauseTicker = () => tickerTween && tickerTween.pause();
+        const resumeTicker = () => tickerTween && tickerTween.resume();
+        tickerTrackEl.addEventListener("mouseenter", pauseTicker);
+        tickerTrackEl.addEventListener("mouseleave", resumeTicker);
+        tickerTrackEl.addEventListener("focusin", pauseTicker);
+        tickerTrackEl.addEventListener("focusout", resumeTicker);
       }
-    );
+
+      return () => {
+        if (tickerTween) {
+          tickerTween.kill();
+          tickerTween = null;
+        }
+      };
+    });
+
+    mm.add("(prefers-reduced-motion: reduce)", () => {
+      if (tickerTrackEl) {
+        tickerTrackEl.style.flexWrap = "wrap";
+        tickerTrackEl.style.width = "100%";
+        tickerTrackEl.style.justifyContent = "center";
+        tickerTrackEl.style.paddingInline = "1rem";
+        const cloned = tickerTrackEl.querySelector('[aria-hidden="true"]');
+        if (cloned) cloned.setAttribute("hidden", "");
+      }
+    });
   }
 
-  /* ========================================================================
-     INIT
-     ======================================================================== */
+  /* Initialize Hub */
+  initTheme();
+  initNavigation();
   renderMods();
-  renderReelHighlights();
-  renderGamePacks();
+  renderYoutubeTopics();
+  renderGameStack();
   renderPlatforms();
-  renderMarquee(marqueeTop, data.marqueeTop);
-  renderMarquee(marqueeBottom, data.marqueeBottom);
+  renderTicker();
   renderSocials();
-  setupModInteractions();
-  setupDialog();
-  setupMenu();
-  setupScrollLinks();
-  setupTheme();
-  setupGsap();
+  initSpotlight();
+  initModControls();
+  initDialog();
+  applyFilters();
+  initGsapMotion();
 })();

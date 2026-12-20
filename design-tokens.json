@@ -1,24 +1,26 @@
 {
   "$schema": "https://tr.designtokens.org/format/",
-  "name": "Sujal Mod Hub — Kinetic Sliding Portfolio Tokens",
+  "name": "Sujal Mod Hub — Midnight Asphalt & Cyan Tokens",
   "primitive": {
     "color": {
-      "obsidian-950": "#0A0A0C",
-      "obsidian-900": "#121216",
-      "obsidian-850": "#1A1A20",
-      "obsidian-800": "#24242C",
-      "ivory-50": "#F6F5F1",
+      "asphalt-950": "#090B0F",
+      "asphalt-900": "#10141C",
+      "asphalt-850": "#171E2B",
+      "asphalt-700": "#252E3F",
+      "blueprint-50": "#F2F5F9",
       "white": "#FFFFFF",
-      "stone-100": "#ECEAE4",
-      "stone-200": "#DDDAD2",
-      "zinc-300": "#D4D4D8",
-      "zinc-400": "#9CA3AF",
+      "blueprint-100": "#E6ECF4",
+      "blueprint-200": "#D2DCE8",
+      "slate-900": "#0F172A",
       "slate-600": "#475569",
-      "ember-500": "#FF4D1A",
-      "ember-600": "#E03D0D",
+      "slate-400": "#94A3B8",
+      "cyan-400": "#22D3EE",
+      "cyan-700": "#0E7490",
+      "crimson-600": "#DC2626",
+      "crimson-700": "#B91C1C",
       "blue-400": "#60A5FA",
       "blue-600": "#2563EB",
-      "emerald-400": "#4ADE80",
+      "emerald-400": "#34D399",
       "emerald-700": "#15803D",
       "amber-400": "#FBBF24",
       "amber-700": "#B45309",
@@ -26,41 +28,42 @@
       "lime-700": "#4D7C0F"
     },
     "font": {
-      "display": "'Barlow Condensed', system-ui, sans-serif",
-      "body": "'Archivo', system-ui, -apple-system, sans-serif",
-      "script": "'Caveat', cursive"
+      "heading": "'Space Grotesk', system-ui, sans-serif",
+      "body": "'Archivo', system-ui, -apple-system, sans-serif"
     },
     "radius": {
       "sm": "8px",
-      "md": "14px",
-      "lg": "20px",
+      "md": "12px",
+      "lg": "18px",
       "full": "9999px"
     }
   },
   "semantic": {
     "dark": {
-      "bg": "{primitive.color.obsidian-950}",
-      "surface": "{primitive.color.obsidian-900}",
-      "surface-elevated": "{primitive.color.obsidian-850}",
-      "fg": "{primitive.color.white}",
-      "muted-fg": "{primitive.color.zinc-400}",
-      "border": "rgba(255, 255, 255, 0.1)",
-      "border-strong": "rgba(255, 255, 255, 0.22)",
-      "accent": "{primitive.color.ember-500}",
-      "accent-hover": "{primitive.color.ember-600}",
-      "on-accent": "{primitive.color.obsidian-950}"
+      "bg": "{primitive.color.asphalt-950}",
+      "surface": "{primitive.color.asphalt-900}",
+      "surface-elevated": "{primitive.color.asphalt-850}",
+      "fg": "#F3F6FA",
+      "muted-fg": "{primitive.color.slate-400}",
+      "border": "{primitive.color.asphalt-700}",
+      "accent": "{primitive.color.cyan-400}",
+      "accent-text": "{primitive.color.cyan-400}",
+      "on-accent": "{primitive.color.asphalt-950}",
+      "yt": "{primitive.color.crimson-600}",
+      "on-yt": "{primitive.color.white}"
     },
     "light": {
-      "bg": "{primitive.color.ivory-50}",
+      "bg": "{primitive.color.blueprint-50}",
       "surface": "{primitive.color.white}",
-      "surface-elevated": "{primitive.color.stone-100}",
-      "fg": "{primitive.color.obsidian-950}",
+      "surface-elevated": "{primitive.color.blueprint-100}",
+      "fg": "{primitive.color.slate-900}",
       "muted-fg": "{primitive.color.slate-600}",
-      "border": "{primitive.color.stone-200}",
-      "border-strong": "rgba(10, 10, 12, 0.24)",
-      "accent": "{primitive.color.ember-500}",
-      "accent-hover": "{primitive.color.ember-600}",
-      "on-accent": "{primitive.color.obsidian-950}"
+      "border": "{primitive.color.blueprint-200}",
+      "accent": "{primitive.color.cyan-700}",
+      "accent-text": "{primitive.color.cyan-700}",
+      "on-accent": "{primitive.color.white}",
+      "yt": "{primitive.color.crimson-600}",
+      "on-yt": "{primitive.color.white}"
     }
   }
 }

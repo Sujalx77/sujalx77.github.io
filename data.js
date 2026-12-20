@@ -1,398 +1,300 @@
-/**
- * Verified creator, mod releases (with Sujal's uploaded thumbnails), upload profiles, and social links.
- */
-window.CREATOR_DATA = {
+/* Data catalog for Sujal (@SUJALx7) mod hub — Midnight Asphalt & Cyan architecture */
+
+window.SUJAL_DATA = {
   creator: {
     name: "Sujal",
     handle: "SUJALx7",
-    heroPortrait: "./assets/youtube-banner.jpg",
-    heroPortraitAlt: "Moody crimson and ember rim-lit creator silhouette with headphones",
+    youtubeUrl: "https://www.youtube.com/@sujal001-d8t",
     heroBanner: "./assets/hero-banner.jpg",
-    heroBannerAlt: "Pixel-art twilight sky with clouds, crescent moon, stars, and mountain silhouettes",
-    youtube: {
-      url: "https://www.youtube.com/@sujal001-d8t",
-      handle: "@sujal001-d8t",
-      description:
-        "Gameplay tests, crash physics, HUD demos, and install guides across GTA V, GTA San Andreas, and Minecraft.",
-      highlights: [
-        {
-          title: "GTA VI HUD & 3D Minimap Showcase",
-          topic: "GTA V",
-          url: "https://www.youtube.com/@sujal001-d8t"
-        },
-        {
-          title: "Dismemberment Revanced & NPC Reactions",
-          topic: "GTA V",
-          url: "https://www.youtube.com/@sujal001-d8t"
-        },
-        {
-          title: "Woofix & Petryk Skin Previews",
-          topic: "Minecraft",
-          url: "https://www.youtube.com/@sujal001-d8t"
-        }
-      ]
-    }
+    footerBanner: "./assets/footer-scenic.jpg"
   },
-
-  gamePacks: [
-    {
-      game: "gta5",
-      badge: "NEXUS & GTA5-MODS",
-      title: "GTA V",
-      subtitle: "SCRIPTS, HUD & PHYSICS",
-      description: "GTA VI HUD, Dismemberment Revanced, NPC Reactions, ImmediatelyFast, Seatbelt V, and Cinematic Crash.",
-      thumb: "./assets/mod-gta6-hud.jpg",
-      thumbAlt: "GTA 6 HUD mod showcase thumbnail"
-    },
-    {
-      game: "gtasa",
-      badge: "LIBERTYCITY & GTAINSIDE",
-      title: "GTA SA",
-      subtitle: "HANDLING & CLASSIC FILES",
-      description: "Crazy Speed acceleration and chaotic handling mods plus classic San Andreas releases.",
-      thumb: "./assets/mod-crazy-speed.jpg",
-      thumbAlt: "GTA San Andreas Crazy Speed mod badge"
-    },
-    {
-      game: "minecraft",
-      badge: "CURSEFORGE",
-      title: "MINECRAFT",
-      subtitle: "NEOFORGE & QOL MODS",
-      description: "Woofix tamed-dog companion teleportation and Petryk Skin animated hare mod.",
-      thumb: "./assets/mod-woofix.jpg",
-      thumbAlt: "Woofix Minecraft mod badge"
-    }
-  ],
 
   mods: [
     {
-      id: "nexus-2823",
+      id: "gta6-hud",
       title: "GTA VI HUD (HUD and 3D Minimap)",
       game: "gta5",
       gameLabel: "GTA 5",
-      platform: "Nexus Mods",
-      popular: true,
-      thumbnail: "./assets/mod-gta6-hud.jpg",
-      thumbnailAlt: "GTA 6 HUD comparison showing old GTA 5 HUD next to new 3D minimap and status rings",
-      thumbFit: "cover",
-      thumbBg: "#12151C",
-      description:
-        "Brings a GTA VI-style UI, status bars, weapon wheel, and 3D building minimap into GTA V Story Mode.",
+      platform: "NexusMods",
+      kicker: "Featured GTA 5 Mod",
+      summary: "Modernized Vice City inspired radar, clean 3D minimap framing, and updated HUD status indicators for GTA 5.",
       url: "https://www.nexusmods.com/gta5/mods/2823",
-      ctaLabel: "Get on Nexus Mods"
+      thumb: "./assets/mod-gta6-hud.jpg",
+      thumbAlt: "GTA VI HUD mod comparison showing classic GTA 5 radar and new GTA 6 style 3D minimap",
+      thumbFit: "cover"
     },
     {
-      id: "nexus-2760",
+      id: "dismemberment-revanced",
       title: "Dismemberment Revanced (GORE)",
       game: "gta5",
       gameLabel: "GTA 5",
-      platform: "Nexus Mods",
-      popular: true,
-      thumbnail: "./assets/mod-dismemberment.jpg",
-      thumbnailAlt: "Dismemberment Revanced GTA V gore mod gameplay screenshot",
-      thumbFit: "cover",
-      thumbBg: "#141416",
-      description:
-        "Revamped dismemberment and realistic gore combat mechanics mod for GTA V.",
+      platform: "NexusMods",
+      kicker: "GTA 5 Combat Overhaul",
+      summary: "Revamped ragdoll feedback, high-impact combat damage response, and tactical weapon gore effects.",
       url: "https://www.nexusmods.com/gta5/mods/2760",
-      ctaLabel: "Get on Nexus Mods"
+      thumb: "./assets/mod-dismemberment.jpg",
+      thumbAlt: "Dismemberment Revanced GORE mod gameplay scene in GTA 5",
+      thumbFit: "cover"
     },
     {
-      id: "nexus-2620",
+      id: "npc-weapon-reactions",
       title: "NPC Weapon Reactions",
       game: "gta5",
       gameLabel: "GTA 5",
-      platform: "Nexus Mods",
-      popular: true,
-      thumbnail: "./assets/mod-npc-reactions.jpg",
-      thumbnailAlt: "NPC Weapon Reactions thumbnail showing civilians fleeing and police reacting",
-      thumbFit: "cover",
-      thumbBg: "#16181E",
-      description:
-        "Changes how NPCs and police react when you draw a weapon: panic, flee, call police, or fight back.",
+      platform: "NexusMods",
+      kicker: "GTA 5 AI Behavior",
+      summary: "Dynamic crowd and law enforcement behavior where bystanders flee, react, and call backup when weapons are drawn.",
       url: "https://www.nexusmods.com/gta5/mods/2620",
-      ctaLabel: "Get on Nexus Mods"
+      thumb: "./assets/mod-npc-reactions.jpg",
+      thumbAlt: "NPC Weapon Reactions mod showing pedestrians fleeing and police responding in GTA 5",
+      thumbFit: "cover"
     },
     {
-      id: "nexus-2804",
+      id: "immediatelyfast-gta5",
       title: "ImmediatelyFast",
       game: "gta5",
       gameLabel: "GTA 5",
-      platform: "Nexus Mods",
-      popular: false,
-      thumbnail: "./assets/mod-immediatelyfast.jpg",
-      thumbnailAlt: "ImmediatelyFast FPS boost mod thumbnail showing FPS increase from 45 to 120+",
-      thumbFit: "cover",
-      thumbBg: "#181512",
-      description:
-        "Performance script that monitors FPS and temporarily scales back background traffic, peds, and distant LOD during drops.",
+      platform: "NexusMods",
+      kicker: "GTA 5 Performance",
+      summary: "Lightweight frame-pacing and performance optimization mod built to keep busy street scenes smooth.",
       url: "https://www.nexusmods.com/gta5/mods/2804",
-      ctaLabel: "Get on Nexus Mods"
+      thumb: "./assets/mod-immediatelyfast.jpg",
+      thumbAlt: "ImmediatelyFast FPS boost showcase in GTA 5",
+      thumbFit: "cover"
     },
     {
-      id: "nexus-2729",
+      id: "realistic-seatbelt-v",
       title: "Realistic Seatbelt V",
       game: "gta5",
       gameLabel: "GTA 5",
-      platform: "Nexus Mods",
-      popular: false,
-      thumbnail: "./assets/mod-seatbelt-v.jpg",
-      thumbnailAlt: "Realistic Seatbelt V GTA 5 mod banner with seatbelt buckle emblem and skyline",
-      thumbFit: "contain",
-      thumbBg: "#10141A",
-      description:
-        "Adds functional seatbelt controls, audio chime warnings, HUD indicators, and ejection physics in high-speed collisions.",
+      platform: "NexusMods",
+      kicker: "GTA 5 Driving Realism",
+      summary: "Realistic cockpit buckle mechanics that prevent windshield ejection on high-speed impacts when latched.",
       url: "https://www.nexusmods.com/gta5/mods/2729",
-      ctaLabel: "Get on Nexus Mods"
+      thumb: "./assets/mod-seatbelt-v.jpg",
+      thumbAlt: "Realistic Seatbelt V GTA 5 mod banner",
+      thumbFit: "contain",
+      thumbBg: "#10141A"
     },
     {
-      id: "nexus-2774",
+      id: "cinematic-crash",
       title: "Cinematic Crash",
       game: "gta5",
       gameLabel: "GTA 5",
-      platform: "Nexus Mods",
-      popular: false,
-      thumbnail: "./assets/mod-cinematic-crash.jpg",
-      thumbnailAlt: "Cinematic Crash GTA V mod thumbnail with airborne collision and flying streetlamp",
-      thumbFit: "cover",
-      thumbBg: "#14161A",
-      description:
-        "Triggers a slow-motion movie camera angle with letterbox bars during high-speed crashes and wall scrapes.",
+      platform: "NexusMods",
+      kicker: "GTA 5 Physics & Camera",
+      summary: "Dramatic slow-motion camera cuts, impact shakes, and debris emphasis during high-energy vehicle collisions.",
       url: "https://www.nexusmods.com/gta5/mods/2774",
-      ctaLabel: "Get on Nexus Mods"
+      thumb: "./assets/mod-cinematic-crash.jpg",
+      thumbAlt: "Cinematic Crash high-impact vehicle collision scene in GTA 5",
+      thumbFit: "cover"
     },
     {
-      id: "lc-gtasa",
+      id: "crazy-speed-sa",
       title: "Crazy Speed",
       game: "gtasa",
       gameLabel: "GTA SA",
       platform: "LibertyCity",
-      popular: true,
-      thumbnail: "./assets/mod-crazy-speed.jpg",
-      thumbnailAlt: "GTA San Andreas Crazy Speed mod emblem by Sujal",
-      thumbFit: "contain",
-      thumbBg: "#050507",
-      description:
-        "Faster cars, boosted acceleration, higher top speeds, and chaotic high-speed collisions for GTA San Andreas.",
+      kicker: "Featured GTA SA Mod",
+      summary: "Boosted acceleration curves, higher top speeds, and wilder traffic physics across Los Santos and Vinewood.",
       url: "https://libertycity.net/user/Sujalx7/",
-      ctaLabel: "View on LibertyCity"
+      thumb: "./assets/mod-crazy-speed.jpg",
+      thumbAlt: "Crazy Speed by Sujal GTA San Andreas badge",
+      thumbFit: "contain",
+      thumbBg: "#050507"
     },
     {
-      id: "gtainside-gtasa",
+      id: "gtainside-sa-archive",
       title: "GTA San Andreas & Classic GTA Archive",
       game: "gtasa",
       gameLabel: "GTA SA",
       platform: "GTAinside",
-      popular: false,
-      thumbnail: "./assets/thumb-gtasa-gtainside.svg",
-      thumbnailAlt: "Warm sunset desert highway with canyon mesas and silhouette palms",
-      thumbFit: "cover",
-      thumbBg: "#1E1633",
-      description:
-        "Browse published GTA San Andreas and Grand Theft Auto files on the GTAinside creator profile.",
+      kicker: "Classic GTA Archive",
+      summary: "Direct archive of Sujal's classic San Andreas handling tweaks, scripts, and older GTA packs on GTAinside.",
       url: "https://www.gtainside.com/profile/Sujalx7",
-      ctaLabel: "View on GTAinside"
+      thumb: "./assets/thumb-gtasa-gtainside.svg",
+      thumbAlt: "GTA San Andreas & Classic GTA Archive artwork",
+      thumbFit: "cover"
     },
     {
-      id: "cf-woofix",
+      id: "woofix-mc",
       title: "Woofix",
       game: "minecraft",
       gameLabel: "Minecraft",
       platform: "CurseForge",
-      popular: true,
-      thumbnail: "./assets/mod-woofix.jpg",
-      thumbnailAlt: "Woofix Minecraft mod badge showing voxel dog and cabin",
-      thumbFit: "contain",
-      thumbBg: "#04060A",
-      description:
-        "Utility mod for tamed dogs letting you call them, teleport them directly to you, or send them home safely.",
+      kicker: "Featured Minecraft Mod",
+      summary: "Companion wolf quality-of-life mod for Minecraft so your loyal pet stays tracked, safe, and easy to find.",
       url: "https://www.curseforge.com/minecraft/mc-mods/woofix",
-      ctaLabel: "Get on CurseForge"
+      thumb: "./assets/mod-woofix.jpg",
+      thumbAlt: "Woofix Minecraft companion wolf mod emblem",
+      thumbFit: "contain",
+      thumbBg: "#04060A"
     },
     {
-      id: "cf-petryk-skin",
+      id: "petryk-skin-mc",
       title: "Petryk Skin",
       game: "minecraft",
       gameLabel: "Minecraft",
       platform: "CurseForge",
-      popular: false,
-      thumbnail: "./assets/mod-petryk-skin.jpg",
-      thumbnailAlt: "Petryk Skin Minecraft mod hare portrait",
-      thumbFit: "contain",
-      thumbBg: "#1C2A3B",
-      description:
-        "NeoForge 1.21.1 mod that transforms rabbits fed carrots or dandelions into the animated Petryk hare meme with 3D audio.",
+      kicker: "Minecraft Customization",
+      summary: "Clean Java Edition skin integration mod built to keep custom character looks fast and reliable.",
       url: "https://www.curseforge.com/minecraft/mc-mods/petryk-skin",
-      ctaLabel: "Get on CurseForge"
+      thumb: "./assets/mod-petryk-skin.jpg",
+      thumbAlt: "Petryk Skin Minecraft mod artwork",
+      thumbFit: "contain",
+      thumbBg: "#1C2A3B"
+    }
+  ],
+
+  spotlightIds: ["gta6-hud", "immediatelyfast-gta5", "crazy-speed-sa", "woofix-mc"],
+
+  youtube: {
+    handle: "@sujal001-d8t",
+    cardTitle: "Mod Showcases, Comparisons & Updates",
+    url: "https://www.youtube.com/@sujal001-d8t",
+    banner: "./assets/youtube-banner.jpg",
+    topics: [
+      {
+        title: "GTA 5 Mod Showcases",
+        sub: "HUD overhauls, physics tests, combat clips, and FPS benchmarks in action.",
+        url: "https://www.youtube.com/@sujal001-d8t"
+      },
+      {
+        title: "GTA San Andreas Chaos Runs",
+        sub: "Crazy Speed driving tests, police pursuits, and classic SA mod highlights.",
+        url: "https://www.youtube.com/@sujal001-d8t"
+      },
+      {
+        title: "Minecraft Utility Previews",
+        sub: "Quick CurseForge walkthroughs for Woofix, Petryk Skin, and upcoming builds.",
+        url: "https://www.youtube.com/@sujal001-d8t"
+      }
+    ]
+  },
+
+  gamePacks: [
+    {
+      id: "gta5",
+      badge: "GTA 5 · 6 Releases",
+      title: "Grand Theft Auto V",
+      desc: "Modern HUDs, realistic seatbelt physics, dynamic AI reactions, gore revamps, and frame-rate tuning.",
+      cta: "Filter GTA 5 Mods",
+      thumb: "./assets/mod-gta6-hud.jpg",
+      thumbAlt: "GTA 5 mod pack preview",
+      thumbFit: "cover"
+    },
+    {
+      id: "gtasa",
+      badge: "GTA SA · 2 Collections",
+      title: "GTA San Andreas",
+      desc: "High-speed arcade handling, classic San Andreas chaos physics, and archived creator uploads.",
+      cta: "Filter GTA SA Mods",
+      thumb: "./assets/mod-crazy-speed.jpg",
+      thumbAlt: "GTA San Andreas Crazy Speed preview",
+      thumbFit: "contain",
+      thumbBg: "#050507"
+    },
+    {
+      id: "minecraft",
+      badge: "Minecraft · 2 Mods",
+      title: "Minecraft Java",
+      desc: "Clean CurseForge companion and visual utility mods built to blend right into vanilla worlds.",
+      cta: "Filter Minecraft Mods",
+      thumb: "./assets/mod-woofix.jpg",
+      thumbAlt: "Minecraft Woofix mod preview",
+      thumbFit: "contain",
+      thumbBg: "#04060A"
     }
   ],
 
   platforms: [
     {
-      num: "01",
-      id: "nexusmods",
-      name: "Nexus Mods",
-      handle: "SUJALx7",
-      games: "GTA V scripts, HUD overhauls & gore packs",
+      name: "NexusMods",
+      meta: "SUJALx7 · Main hub for GTA 5 releases & Changelogs",
+      url: "https://www.nexusmods.com/profile/SUJALx7",
       thumb: "./assets/mod-gta6-hud.jpg",
-      url: "https://www.nexusmods.com/profile/SUJALx7"
+      thumbAlt: "NexusMods creator hub preview",
+      thumbFit: "cover"
     },
     {
-      num: "02",
-      id: "gta5mods",
       name: "GTA5-Mods",
-      handle: "Sujal7x",
-      games: "GTA V gameplay & vehicle physics scripts",
-      thumb: "./assets/mod-npc-reactions.jpg",
-      url: "https://www.gta5-mods.com/users/Sujal7x"
+      meta: "Sujal7x · Official GTA5-Mods creator profile",
+      url: "https://www.gta5-mods.com/users/Sujal7x",
+      thumb: "./assets/mod-dismemberment.jpg",
+      thumbAlt: "GTA5-Mods profile preview",
+      thumbFit: "cover"
     },
     {
-      num: "03",
-      id: "libertycity",
       name: "LibertyCity",
-      handle: "Sujalx7",
-      games: "GTA San Andreas Crazy Speed & GTA V releases",
+      meta: "Sujalx7 · Home of Crazy Speed & GTA SA scripts",
+      url: "https://libertycity.net/user/Sujalx7/",
       thumb: "./assets/mod-crazy-speed.jpg",
+      thumbAlt: "LibertyCity profile badge",
       thumbFit: "contain",
-      thumbBg: "#050507",
-      url: "https://libertycity.net/user/Sujalx7/"
+      thumbBg: "#050507"
     },
     {
-      num: "04",
-      id: "gtainside",
       name: "GTAinside",
-      handle: "Sujalx7",
-      games: "GTA San Andreas & classic Grand Theft Auto files",
+      meta: "Sujalx7 · Classic GTA archive & mirrors",
+      url: "https://www.gtainside.com/profile/Sujalx7",
       thumb: "./assets/thumb-gtasa-gtainside.svg",
-      url: "https://www.gtainside.com/profile/Sujalx7"
+      thumbAlt: "GTAinside profile artwork",
+      thumbFit: "cover"
     },
     {
-      num: "05",
-      id: "curseforge",
       name: "CurseForge",
-      handle: "sujalx7",
-      games: "Minecraft mods including Woofix & Petryk Skin",
+      meta: "sujalx7 · Verified Minecraft Java projects",
+      url: "https://www.curseforge.com/members/sujalx7/projects",
       thumb: "./assets/mod-woofix.jpg",
+      thumbAlt: "CurseForge creator projects badge",
       thumbFit: "contain",
-      thumbBg: "#04060A",
-      url: "https://www.curseforge.com/members/sujalx7/projects"
+      thumbBg: "#04060A"
     }
   ],
 
-  marqueeTop: [
-    {
-      accent: false,
-      stat: "GTA 5",
-      label: "NEXUS MODS · #2823",
-      quote: "GTA VI HUD brings modern status bars, weapon wheel, and 3D building minimap into GTA V.",
-      footer: "GTA VI HUD",
-      sub: "Popular Release",
-      url: "https://www.nexusmods.com/gta5/mods/2823"
-    },
-    {
-      accent: true,
-      stat: "GORE",
-      label: "NEXUS MODS · #2760",
-      quote: "Dismemberment Revanced overhauls GTA V combat feedback with detailed dismemberment effects.",
-      footer: "Dismemberment Revanced",
-      sub: "Popular Release",
-      url: "https://www.nexusmods.com/gta5/mods/2760"
-    },
-    {
-      accent: false,
-      stat: "AI",
-      label: "NEXUS MODS · #2620",
-      quote: "NPC Weapon Reactions makes pedestrians flee, film, call police, or fight back dynamically.",
-      footer: "NPC Weapon Reactions",
-      sub: "Popular Release",
-      url: "https://www.nexusmods.com/gta5/mods/2620"
-    },
-    {
-      accent: false,
-      stat: "FPS+",
-      label: "NEXUS MODS · #2804",
-      quote: "ImmediatelyFast scales background density and distant LOD during FPS drops and restores smoothly.",
-      footer: "ImmediatelyFast",
-      sub: "Performance Mod",
-      url: "https://www.nexusmods.com/gta5/mods/2804"
-    }
-  ],
-
-  marqueeBottom: [
-    {
-      accent: true,
-      stat: "GTA SA",
-      label: "LIBERTYCITY · SUJALX7",
-      quote: "Crazy Speed boosts acceleration, top speed, and chaotic high-speed collisions in San Andreas.",
-      footer: "Crazy Speed",
-      sub: "GTA San Andreas",
-      url: "https://libertycity.net/user/Sujalx7/"
-    },
-    {
-      accent: false,
-      stat: "MC",
-      label: "CURSEFORGE · WOOFIX",
-      quote: "Call your tamed dogs, teleport them right to your side, or send them home safely.",
-      footer: "Woofix",
-      sub: "Minecraft Mod",
-      url: "https://www.curseforge.com/minecraft/mc-mods/woofix"
-    },
-    {
-      accent: true,
-      stat: "MC",
-      label: "CURSEFORGE · NEOFORGE",
-      quote: "Feed rabbits carrots or dandelions to trigger the animated Petryk hare cutout with 3D audio.",
-      footer: "Petryk Skin",
-      sub: "Minecraft 1.21.1",
-      url: "https://www.curseforge.com/minecraft/mc-mods/petryk-skin"
-    },
-    {
-      accent: false,
-      stat: "YT",
-      label: "YOUTUBE · @SUJAL001-D8T",
-      quote: "Watch mod showcases, crash physics clips, and step-by-step installation previews.",
-      footer: "Sujal YouTube",
-      sub: "@sujal001-d8t",
-      url: "https://www.youtube.com/@sujal001-d8t"
-    }
+  tickerItems: [
+    { label: "YouTube @sujal001-d8t", url: "https://www.youtube.com/@sujal001-d8t" },
+    { label: "GTA VI HUD on NexusMods", url: "https://www.nexusmods.com/gta5/mods/2823" },
+    { label: "Dismemberment Revanced (GORE)", url: "https://www.nexusmods.com/gta5/mods/2760" },
+    { label: "ImmediatelyFast FPS Mod", url: "https://www.nexusmods.com/gta5/mods/2804" },
+    { label: "Crazy Speed for GTA SA", url: "https://libertycity.net/user/Sujalx7/" },
+    { label: "Woofix & Petryk Skin on CurseForge", url: "https://www.curseforge.com/members/sujalx7/projects" },
+    { label: "Discord Community", url: "https://discord.gg/JWfjAPhA3" },
+    { label: "GitHub @Sujalx77", url: "https://github.com/Sujalx77" }
   ],
 
   socials: [
     {
-      id: "discord-server",
       name: "Discord Server",
-      detail: "Community & mod support",
-      actionLabel: "Join Discord",
-      url: "https://discord.gg/JWfjAPhA3",
+      detail: "Community server for mod help, testing updates, and direct feedback.",
+      copyLabel: "Copy Invite",
       copyValue: "https://discord.gg/JWfjAPhA3",
-      copyLabel: "Copy invite"
+      openLabel: "Join Server",
+      url: "https://discord.gg/JWfjAPhA3"
     },
     {
-      id: "discord-profile",
-      name: "Discord Profile",
-      detail: "ID: 1570033960355106908",
-      actionLabel: "Open Profile",
-      url: "https://discord.com/users/1570033960355106908",
-      copyValue: "1570033960355106908",
-      copyLabel: "Copy ID"
+      name: "Discord Personal Profile",
+      detail: "Direct Discord user profile link for creator contact and collabs.",
+      copyLabel: "Copy Profile",
+      copyValue: "https://discord.com/users/1570033960355106908",
+      openLabel: "Open Profile",
+      url: "https://discord.com/users/1570033960355106908"
     },
     {
-      id: "instagram",
-      name: "Instagram",
-      detail: "@sujal.xm7",
-      actionLabel: "Open Instagram",
-      url: "https://www.instagram.com/sujal.xm7?fqnt=MTMxb2VudHQ0cWpycg==",
+      name: "Instagram @sujal.xm7",
+      detail: "Short mod clips, work-in-progress teasers, and quick channel posts.",
+      copyLabel: "Copy Handle",
       copyValue: "@sujal.xm7",
-      copyLabel: "Copy handle"
+      openLabel: "Follow",
+      url: "https://www.instagram.com/sujal.xm7?fqnt=MTMxb2VudHQ0cWpycg=="
     },
     {
-      id: "github",
-      name: "GitHub",
-      detail: "github.com/Sujalx77",
-      actionLabel: "Open GitHub",
-      url: "https://github.com/Sujalx77",
+      name: "GitHub @Sujalx77",
+      detail: "Source code repositories, open utilities, and mod tooling.",
+      copyLabel: "Copy Handle",
       copyValue: "https://github.com/Sujalx77",
-      copyLabel: "Copy URL"
+      openLabel: "View GitHub",
+      url: "https://github.com/Sujalx77"
     }
   ]
 };
