@@ -12,6 +12,7 @@
 html {
   font-size: 16px;
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -25,7 +26,7 @@ body {
   font-family: var(--font-body);
   font-size: 1rem;
   line-height: 1.58;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -305,6 +306,7 @@ a {
 .hero-section {
   padding-block: clamp(var(--p-space-8), 6vw, var(--p-space-16));
   border-bottom: 1px solid var(--color-border);
+  overflow-x: clip;
 }
 
 .hero-grid {
@@ -457,6 +459,7 @@ a {
 .section {
   padding-block: clamp(var(--p-space-12), 6vw, var(--p-space-20));
   border-bottom: 1px solid var(--color-border);
+  overflow-x: clip;
 }
 
 .section-header {
