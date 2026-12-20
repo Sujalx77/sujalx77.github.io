@@ -1,29 +1,27 @@
 /*
  * Three-Layer Design Token Architecture (Primitive -> Semantic -> Component)
- * Editorial Atmospheric Showcase System
+ * Kinetic Sliding Editorial Theme (Dark Default + Light Toggle)
  */
 
 :root {
   /* ==========================================================================
      1. PRIMITIVE TOKENS
      ========================================================================== */
+  --p-color-obsidian-950: #0A0A0C;
+  --p-color-obsidian-900: #121216;
+  --p-color-obsidian-850: #1A1A20;
+  --p-color-obsidian-800: #25252E;
+
   --p-color-ivory-50: #F6F5F1;
   --p-color-white: #FFFFFF;
-  --p-color-stone-100: #ECEAE3;
-  --p-color-stone-200: #DFDDD4;
-  --p-color-stone-300: #C9C6BC;
-  --p-color-slate-600: #475569;
-  --p-color-ink-900: #141517;
-
-  --p-color-obsidian-950: #0D0F12;
-  --p-color-obsidian-900: #15181E;
-  --p-color-obsidian-850: #1D2129;
-  --p-color-obsidian-700: #2B303B;
+  --p-color-stone-100: #ECEAE4;
+  --p-color-stone-200: #DDDAD2;
   --p-color-zinc-300: #D4D4D8;
-  --p-color-zinc-400: #A1A1AA;
+  --p-color-zinc-400: #9CA3AF;
+  --p-color-slate-600: #475569;
 
-  --p-color-red-600: #DC2626;
-  --p-color-red-700: #B91C1C;
+  --p-color-ember-500: #FF4D1A;
+  --p-color-ember-600: #DF3C0D;
 
   --p-color-blue-400: #60A5FA;
   --p-color-blue-600: #2563EB;
@@ -37,7 +35,7 @@
   --p-color-lime-400: #A3E635;
   --p-color-lime-700: #4D7C0F;
 
-  /* Spacing Scale (4px / 8px rhythm) */
+  /* Spacing Scale */
   --p-space-1: 0.25rem;
   --p-space-2: 0.5rem;
   --p-space-3: 0.75rem;
@@ -49,121 +47,92 @@
   --p-space-12: 3rem;
   --p-space-16: 4rem;
   --p-space-20: 5rem;
+  --p-space-24: 6rem;
 
   /* Radius */
-  --p-radius-sm: 6px;
-  --p-radius-md: 10px;
-  --p-radius-lg: 16px;
-  --p-radius-xl: 22px;
+  --p-radius-sm: 8px;
+  --p-radius-md: 14px;
+  --p-radius-lg: 20px;
   --p-radius-full: 9999px;
 
   /* Typography */
-  --p-font-heading: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --p-font-display: 'Barlow Condensed', system-ui, sans-serif;
   --p-font-body: 'Archivo', system-ui, -apple-system, sans-serif;
+  --p-font-script: 'Caveat', cursive;
 
   /* ==========================================================================
-     2. SEMANTIC TOKENS (Light Editorial Default)
+     2. SEMANTIC TOKENS (Dark Default matching Sami Okafor reference)
      ========================================================================== */
-  color-scheme: light;
-  --color-bg: var(--p-color-ivory-50);
-  --color-surface: var(--p-color-white);
-  --color-surface-subtle: var(--p-color-stone-100);
-  --color-fg: var(--p-color-ink-900);
-  --color-muted-fg: var(--p-color-slate-600);
-  --color-border: var(--p-color-stone-200);
-  --color-border-strong: var(--p-color-stone-300);
-
-  --color-primary: var(--p-color-red-600);
-  --color-primary-hover: var(--p-color-red-700);
-  --color-on-primary: var(--p-color-white);
-  --color-focus: var(--p-color-blue-600);
-
-  --color-accent-ink: var(--p-color-ink-900);
-  --color-accent-ink-fg: var(--p-color-white);
-
-  --color-stage-dark-bg: var(--p-color-obsidian-950);
-  --color-stage-dark-fg: var(--p-color-ivory-50);
-  --color-stage-dark-muted: var(--p-color-zinc-300);
-
-  --color-hero-top-scrim: rgba(11, 20, 38, 0.56);
-  --color-hero-bottom-scrim: rgba(10, 17, 32, 0.8);
-  --color-hero-ink: var(--p-color-white);
-  --color-hero-muted: var(--p-color-zinc-300);
-  --color-hero-hover: rgba(255, 255, 255, 0.16);
-
-  --color-footer-scrim-top: rgba(246, 243, 236, 0.94);
-  --color-footer-scrim-mid: rgba(246, 243, 236, 0.78);
-  --color-footer-scrim-low: rgba(246, 243, 236, 0.14);
-  --color-footer-ink: var(--p-color-ink-900);
-  --color-footer-muted: var(--p-color-slate-600);
-
-  --color-game-gta5: var(--p-color-emerald-700);
-  --color-game-gtasa: var(--p-color-amber-700);
-  --color-game-minecraft: var(--p-color-lime-700);
-
-  --font-heading: var(--p-font-heading);
-  --font-body: var(--p-font-body);
-
-  --spacing-section: var(--p-space-16);
-
-  /* ==========================================================================
-     3. COMPONENT TOKENS
-     ========================================================================== */
-  --container-max: 76rem;
-  --nav-height: 4rem;
-  --dock-height: 3.75rem;
-  --measure-max: 58ch;
-
-  --button-min-height: 2.75rem;
-  --button-radius: var(--p-radius-full);
-  --button-px: var(--p-space-5);
-
-  --card-bg: var(--color-surface);
-  --card-border: 1px solid var(--color-border);
-  --card-border-hover: var(--color-border-strong);
-  --card-radius: var(--p-radius-lg);
-  --card-padding: var(--p-space-5);
-  --stage-radius: var(--p-radius-xl);
-
-  --input-bg: var(--color-surface);
-  --input-border: var(--color-border-strong);
-  --input-radius: var(--p-radius-full);
-  --input-min-height: 2.75rem;
-
-  --pill-radius: var(--p-radius-full);
-}
-
-[data-theme="dark"] {
   color-scheme: dark;
   --color-bg: var(--p-color-obsidian-950);
   --color-surface: var(--p-color-obsidian-900);
-  --color-surface-subtle: var(--p-color-obsidian-850);
-  --color-fg: var(--p-color-ivory-50);
+  --color-surface-elevated: var(--p-color-obsidian-850);
+  --color-fg: var(--p-color-white);
   --color-muted-fg: var(--p-color-zinc-400);
-  --color-border: var(--p-color-obsidian-700);
-  --color-border-strong: var(--p-color-zinc-400);
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-border-strong: rgba(255, 255, 255, 0.22);
 
-  --color-primary: var(--p-color-red-600);
-  --color-primary-hover: var(--p-color-red-700);
-  --color-on-primary: var(--p-color-white);
+  --color-accent: var(--p-color-ember-500);
+  --color-accent-text: var(--p-color-ember-500);
+  --color-accent-hover: var(--p-color-ember-600);
+  --color-on-accent: var(--p-color-obsidian-950);
+
+  --color-ink-btn: var(--p-color-white);
+  --color-on-ink-btn: var(--p-color-obsidian-950);
   --color-focus: var(--p-color-blue-400);
 
-  --color-accent-ink: var(--p-color-ivory-50);
-  --color-accent-ink-fg: var(--p-color-ink-900);
+  --color-display-top: var(--p-color-white);
+  --color-display-bottom: #8E929B;
 
-  --color-hero-top-scrim: rgba(9, 13, 22, 0.72);
-  --color-hero-bottom-scrim: rgba(9, 13, 22, 0.88);
-  --color-hero-ink: var(--p-color-ivory-50);
-  --color-hero-muted: var(--p-color-zinc-300);
-  --color-hero-hover: rgba(255, 255, 255, 0.16);
-
-  --color-footer-scrim-top: rgba(13, 15, 18, 0.92);
-  --color-footer-scrim-mid: rgba(13, 15, 18, 0.76);
-  --color-footer-scrim-low: rgba(13, 15, 18, 0.35);
-  --color-footer-ink: var(--p-color-ivory-50);
-  --color-footer-muted: var(--p-color-zinc-300);
+  --color-ambient-glow: rgba(255, 77, 26, 0.18);
+  --color-header-bg: rgba(10, 10, 12, 0.78);
+  --color-overlay-scrim: rgba(10, 10, 12, 0.84);
 
   --color-game-gta5: var(--p-color-emerald-400);
   --color-game-gtasa: var(--p-color-amber-400);
   --color-game-minecraft: var(--p-color-lime-400);
+
+  --font-display: var(--p-font-display);
+  --font-body: var(--p-font-body);
+  --font-script: var(--p-font-script);
+
+  /* ==========================================================================
+     3. COMPONENT TOKENS
+     ========================================================================== */
+  --container-max: 78rem;
+  --button-min-height: 2.75rem;
+  --button-radius: var(--p-radius-full);
+  --card-radius: var(--p-radius-lg);
+  --card-border: 1px solid var(--color-border);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: var(--p-color-ivory-50);
+  --color-surface: var(--p-color-white);
+  --color-surface-elevated: var(--p-color-stone-100);
+  --color-fg: var(--p-color-obsidian-950);
+  --color-muted-fg: var(--p-color-slate-600);
+  --color-border: var(--p-color-stone-200);
+  --color-border-strong: rgba(10, 10, 12, 0.24);
+
+  --color-accent: var(--p-color-ember-500);
+  --color-accent-text: #C93308;
+  --color-accent-hover: var(--p-color-ember-600);
+  --color-on-accent: var(--p-color-obsidian-950);
+
+  --color-ink-btn: var(--p-color-obsidian-950);
+  --color-on-ink-btn: var(--p-color-white);
+  --color-focus: var(--p-color-blue-600);
+
+  --color-display-top: var(--p-color-obsidian-950);
+  --color-display-bottom: #5B616E;
+
+  --color-ambient-glow: rgba(255, 77, 26, 0.12);
+  --color-header-bg: rgba(246, 245, 241, 0.86);
+  --color-overlay-scrim: rgba(10, 10, 12, 0.84);
+
+  --color-game-gta5: var(--p-color-emerald-700);
+  --color-game-gtasa: var(--p-color-amber-700);
+  --color-game-minecraft: var(--p-color-lime-700);
 }

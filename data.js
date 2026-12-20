@@ -5,17 +5,15 @@ window.CREATOR_DATA = {
   creator: {
     name: "Sujal",
     handle: "SUJALx7",
-    heroImage: "./assets/hero-banner.jpg",
-    heroAlt: "Pixel-art twilight sky with white clouds, crescent moon, stars, and mountain silhouettes",
-    youtubeBanner: "./assets/youtube-banner.jpg",
-    youtubeBannerAlt: "Moody crimson and amber lit creator profile silhouette with headphones",
-    footerScenic: "./assets/footer-scenic.jpg",
-    footerScenicAlt: "Painterly Mediterranean coastal cliffs, calm blue water, and lighthouse",
+    heroPortrait: "./assets/youtube-banner.jpg",
+    heroPortraitAlt: "Moody crimson and ember rim-lit creator silhouette with headphones",
+    heroBanner: "./assets/hero-banner.jpg",
+    heroBannerAlt: "Pixel-art twilight sky with clouds, crescent moon, stars, and mountain silhouettes",
     youtube: {
       url: "https://www.youtube.com/@sujal001-d8t",
       handle: "@sujal001-d8t",
       description:
-        "Mod showcases, crash physics demos, HUD walkthroughs, and install guides across GTA V, GTA San Andreas, and Minecraft.",
+        "Gameplay tests, crash physics, HUD demos, and install guides across GTA V, GTA San Andreas, and Minecraft.",
       highlights: [
         {
           title: "GTA VI HUD & 3D Minimap Showcase",
@@ -36,26 +34,33 @@ window.CREATOR_DATA = {
     }
   },
 
-  pillars: [
+  gamePacks: [
     {
-      title: "GTA V Scripts & HUD",
-      description:
-        "Gameplay overhauls, gore & physics scripts, FPS tools, and HUD packs published on Nexus Mods and GTA5-Mods."
+      game: "gta5",
+      badge: "NEXUS & GTA5-MODS",
+      title: "GTA V",
+      subtitle: "SCRIPTS, HUD & PHYSICS",
+      description: "GTA VI HUD, Dismemberment Revanced, NPC Reactions, ImmediatelyFast, Seatbelt V, and Cinematic Crash.",
+      thumb: "./assets/mod-gta6-hud.jpg",
+      thumbAlt: "GTA 6 HUD mod showcase thumbnail"
     },
     {
-      title: "GTA San Andreas",
-      description:
-        "Crazy Speed handling tweaks and classic gameplay scripts hosted on LibertyCity and GTAinside."
+      game: "gtasa",
+      badge: "LIBERTYCITY & GTAINSIDE",
+      title: "GTA SA",
+      subtitle: "HANDLING & CLASSIC FILES",
+      description: "Crazy Speed acceleration and chaotic handling mods plus classic San Andreas releases.",
+      thumb: "./assets/mod-crazy-speed.jpg",
+      thumbAlt: "GTA San Andreas Crazy Speed mod badge"
     },
     {
-      title: "Minecraft Mods",
-      description:
-        "NeoForge & quality-of-life mods built and maintained on CurseForge."
-    },
-    {
-      title: "YouTube & Community",
-      description:
-        "Live release showcases on @sujal001-d8t plus direct support in the Discord server."
+      game: "minecraft",
+      badge: "CURSEFORGE",
+      title: "MINECRAFT",
+      subtitle: "NEOFORGE & QOL MODS",
+      description: "Woofix tamed-dog companion teleportation and Petryk Skin animated hare mod.",
+      thumb: "./assets/mod-woofix.jpg",
+      thumbAlt: "Woofix Minecraft mod badge"
     }
   ],
 
@@ -88,7 +93,7 @@ window.CREATOR_DATA = {
       thumbFit: "cover",
       thumbBg: "#141416",
       description:
-        "Revamped dismemberment and gore combat effects mod for GTA V.",
+        "Revamped dismemberment and realistic gore combat mechanics mod for GTA V.",
       url: "https://www.nexusmods.com/gta5/mods/2760",
       ctaLabel: "Get on Nexus Mods"
     },
@@ -224,39 +229,131 @@ window.CREATOR_DATA = {
 
   platforms: [
     {
+      num: "01",
       id: "nexusmods",
       name: "Nexus Mods",
       handle: "SUJALx7",
-      games: "GTA V",
+      games: "GTA V scripts, HUD overhauls & gore packs",
+      thumb: "./assets/mod-gta6-hud.jpg",
       url: "https://www.nexusmods.com/profile/SUJALx7"
     },
     {
+      num: "02",
       id: "gta5mods",
       name: "GTA5-Mods",
       handle: "Sujal7x",
-      games: "GTA V",
+      games: "GTA V gameplay & vehicle physics scripts",
+      thumb: "./assets/mod-npc-reactions.jpg",
       url: "https://www.gta5-mods.com/users/Sujal7x"
     },
     {
+      num: "03",
       id: "libertycity",
       name: "LibertyCity",
       handle: "Sujalx7",
-      games: "GTA V, GTA SA",
+      games: "GTA San Andreas Crazy Speed & GTA V releases",
+      thumb: "./assets/mod-crazy-speed.jpg",
+      thumbFit: "contain",
+      thumbBg: "#050507",
       url: "https://libertycity.net/user/Sujalx7/"
     },
     {
+      num: "04",
       id: "gtainside",
       name: "GTAinside",
       handle: "Sujalx7",
-      games: "GTA SA, GTA",
+      games: "GTA San Andreas & classic Grand Theft Auto files",
+      thumb: "./assets/thumb-gtasa-gtainside.svg",
       url: "https://www.gtainside.com/profile/Sujalx7"
     },
     {
+      num: "05",
       id: "curseforge",
       name: "CurseForge",
       handle: "sujalx7",
-      games: "Minecraft",
+      games: "Minecraft mods including Woofix & Petryk Skin",
+      thumb: "./assets/mod-woofix.jpg",
+      thumbFit: "contain",
+      thumbBg: "#04060A",
       url: "https://www.curseforge.com/members/sujalx7/projects"
+    }
+  ],
+
+  marqueeTop: [
+    {
+      accent: false,
+      stat: "GTA 5",
+      label: "NEXUS MODS · #2823",
+      quote: "GTA VI HUD brings modern status bars, weapon wheel, and 3D building minimap into GTA V.",
+      footer: "GTA VI HUD",
+      sub: "Popular Release",
+      url: "https://www.nexusmods.com/gta5/mods/2823"
+    },
+    {
+      accent: true,
+      stat: "GORE",
+      label: "NEXUS MODS · #2760",
+      quote: "Dismemberment Revanced overhauls GTA V combat feedback with detailed dismemberment effects.",
+      footer: "Dismemberment Revanced",
+      sub: "Popular Release",
+      url: "https://www.nexusmods.com/gta5/mods/2760"
+    },
+    {
+      accent: false,
+      stat: "AI",
+      label: "NEXUS MODS · #2620",
+      quote: "NPC Weapon Reactions makes pedestrians flee, film, call police, or fight back dynamically.",
+      footer: "NPC Weapon Reactions",
+      sub: "Popular Release",
+      url: "https://www.nexusmods.com/gta5/mods/2620"
+    },
+    {
+      accent: false,
+      stat: "FPS+",
+      label: "NEXUS MODS · #2804",
+      quote: "ImmediatelyFast scales background density and distant LOD during FPS drops and restores smoothly.",
+      footer: "ImmediatelyFast",
+      sub: "Performance Mod",
+      url: "https://www.nexusmods.com/gta5/mods/2804"
+    }
+  ],
+
+  marqueeBottom: [
+    {
+      accent: true,
+      stat: "GTA SA",
+      label: "LIBERTYCITY · SUJALX7",
+      quote: "Crazy Speed boosts acceleration, top speed, and chaotic high-speed collisions in San Andreas.",
+      footer: "Crazy Speed",
+      sub: "GTA San Andreas",
+      url: "https://libertycity.net/user/Sujalx7/"
+    },
+    {
+      accent: false,
+      stat: "MC",
+      label: "CURSEFORGE · WOOFIX",
+      quote: "Call your tamed dogs, teleport them right to your side, or send them home safely.",
+      footer: "Woofix",
+      sub: "Minecraft Mod",
+      url: "https://www.curseforge.com/minecraft/mc-mods/woofix"
+    },
+    {
+      accent: true,
+      stat: "MC",
+      label: "CURSEFORGE · NEOFORGE",
+      quote: "Feed rabbits carrots or dandelions to trigger the animated Petryk hare cutout with 3D audio.",
+      footer: "Petryk Skin",
+      sub: "Minecraft 1.21.1",
+      url: "https://www.curseforge.com/minecraft/mc-mods/petryk-skin"
+    },
+    {
+      accent: false,
+      stat: "YT",
+      label: "YOUTUBE · @SUJAL001-D8T",
+      quote: "Watch mod showcases, crash physics clips, and step-by-step installation previews.",
+      footer: "Sujal YouTube",
+      sub: "@sujal001-d8t",
+      url: "https://www.youtube.com/@sujal001-d8t"
     }
   ],
 

@@ -7,44 +7,51 @@
   var state = {
     filter: "all",
     query: "",
-    slideIndex: 0
+    isGrid: false
   };
 
-  var pillarsGrid = document.getElementById("pillars-grid");
-  var modsCarousel = document.getElementById("mods-carousel");
+  var modsTrack = document.getElementById("mods-track");
   var modsEmpty = document.getElementById("mods-empty");
   var resultCount = document.getElementById("result-count");
   var searchInput = document.getElementById("mod-search");
   var filterTabs = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
   var resetBtn = document.getElementById("reset-filters-btn");
-  var carouselPrev = document.getElementById("carousel-prev");
-  var carouselNext = document.getElementById("carousel-next");
-  var platformsGrid = document.getElementById("platforms-grid");
-  var youtubeHighlights = document.getElementById("youtube-highlights");
-  var socialsGrid = document.getElementById("socials-grid");
+  var trackPrev = document.getElementById("track-prev");
+  var trackNext = document.getElementById("track-next");
+  var toggleLayoutBtn = document.getElementById("toggle-layout-btn");
+
+  var reelHighlights = document.getElementById("reel-highlights");
+  var packsGrid = document.getElementById("packs-grid");
+  var processList = document.getElementById("process-list");
+  var marqueeTop = document.getElementById("marquee-top");
+  var marqueeBottom = document.getElementById("marquee-bottom");
+  var socialsRow = document.getElementById("socials-row");
+
+  var menuOverlay = document.getElementById("menu-overlay");
+  var menuOpenBtn = document.getElementById("menu-open-btn");
+  var menuCloseBtn = document.getElementById("menu-close-btn");
+
   var themeToggle = document.getElementById("theme-toggle");
   var moonIcon = document.getElementById("theme-icon-moon");
   var sunIcon = document.getElementById("theme-icon-sun");
-  var mobileMenuBtn = document.getElementById("mobile-menu-btn");
-  var mobileDrawer = document.getElementById("mobile-drawer");
-  var toastEl = document.getElementById("toast");
 
-  var slidesViewport = document.getElementById("main");
-  var slidesTrack = document.getElementById("slides-track");
-  var slidePanels = Array.prototype.slice.call(document.querySelectorAll(".slide-panel"));
-  var slideTargets = Array.prototype.slice.call(document.querySelectorAll("[data-slide-target]"));
-  var slideCounter = document.getElementById("slide-counter");
-  var slideProgressFill = document.getElementById("slide-progress-fill");
-  var prevSlideBtn = document.getElementById("prev-slide-btn");
-  var nextSlideBtn = document.getElementById("next-slide-btn");
+  var modDialog = document.getElementById("mod-dialog");
+  var dialogImg = document.getElementById("dialog-img");
+  var dialogMeta = document.getElementById("dialog-meta");
+  var dialogTitle = document.getElementById("dialog-title");
+  var dialogDesc = document.getElementById("dialog-desc");
+  var dialogLink = document.getElementById("dialog-link");
+  var dialogClose = document.getElementById("dialog-close");
+  var toastEl = document.getElementById("toast");
 
   var toastTimer = null;
   var reduceMotion = false;
+  var didDrag = false;
 
   /* ========================================================================
-     SVG ICON HELPERS
+     SVG ICON HELPER
      ======================================================================== */
-  function createSvgIcon(kind) {
+  function createExternalIcon() {
     var ns = "http://www.w3.org/2000/svg";
     var svg = document.createElementNS(ns, "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
@@ -56,72 +63,17 @@
     svg.setAttribute("aria-hidden", "true");
     svg.classList.add("inline-icon");
 
-    function addPath(d) {
+    ["M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", "M15 3h6v6", "M10 14 21 3"].forEach(function (d) {
       var p = document.createElementNS(ns, "path");
       p.setAttribute("d", d);
       svg.appendChild(p);
-    }
-
-    if (kind === "external") {
-      addPath("M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6");
-      addPath("M15 3h6v6");
-      addPath("M10 14 21 3");
-    } else if (kind === "discord") {
-      addPath("M9 11.5v1M15 11.5v1");
-      addPath("M8 6.5c2.5-.8 5.5-.8 8 0l2 9.5c-1.8 1.4-4 2-6 2s-4.2-.6-6-2l2-9.5Z");
-    } else if (kind === "instagram") {
-      var rect = document.createElementNS(ns, "rect");
-      rect.setAttribute("x", "3");
-      rect.setAttribute("y", "3");
-      rect.setAttribute("width", "18");
-      rect.setAttribute("height", "18");
-      rect.setAttribute("rx", "5");
-      svg.appendChild(rect);
-      var circle = document.createElementNS(ns, "circle");
-      circle.setAttribute("cx", "12");
-      circle.setAttribute("cy", "12");
-      circle.setAttribute("r", "4");
-      svg.appendChild(circle);
-      addPath("M17.5 6.5h.01");
-    } else if (kind === "github") {
-      addPath("M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4");
-      addPath("M9 18c-4.51 2-5-2-7-2");
-    } else if (kind === "play") {
-      var playCircle = document.createElementNS(ns, "circle");
-      playCircle.setAttribute("cx", "12");
-      playCircle.setAttribute("cy", "12");
-      playCircle.setAttribute("r", "9");
-      svg.appendChild(playCircle);
-      addPath("m10 8 6 4-6 4V8Z");
-    }
-
+    });
     return svg;
   }
 
   /* ========================================================================
-     RENDER FUNCTIONS
+     RENDER SECTIONS
      ======================================================================== */
-  function renderPillars() {
-    var frag = document.createDocumentFragment();
-    data.pillars.forEach(function (item) {
-      var box = document.createElement("div");
-      box.className = "pillar-item";
-
-      var title = document.createElement("h2");
-      title.className = "pillar-title";
-      title.textContent = item.title;
-
-      var desc = document.createElement("p");
-      desc.className = "pillar-desc";
-      desc.textContent = item.description;
-
-      box.appendChild(title);
-      box.appendChild(desc);
-      frag.appendChild(box);
-    });
-    pillarsGrid.appendChild(frag);
-  }
-
   function renderMods() {
     var frag = document.createDocumentFragment();
     var counts = { all: data.mods.length, gta5: 0, gtasa: 0, minecraft: 0 };
@@ -148,45 +100,32 @@
       thumbImg.className = mod.thumbFit === "contain" ? "mod-thumb mod-thumb--contain" : "mod-thumb";
       thumbImg.src = mod.thumbnail;
       thumbImg.alt = mod.thumbnailAlt;
-      thumbImg.loading = "eager";
+      thumbImg.loading = "lazy";
       thumbWrap.appendChild(thumbImg);
 
       var body = document.createElement("div");
       body.className = "mod-body";
 
       var bodyTop = document.createElement("div");
-      bodyTop.className = "mod-body-top";
-
       var metaRow = document.createElement("div");
       metaRow.className = "mod-meta-row";
 
-      var modTags = document.createElement("div");
-      modTags.className = "mod-tags";
-
-      var gameTag = document.createElement("span");
-      gameTag.className = "tag";
+      var tag = document.createElement("span");
+      tag.className = "tag";
       var dot = document.createElement("span");
       dot.className = "tag-dot tag-dot--" + mod.game;
       dot.setAttribute("aria-hidden", "true");
-      var gameText = document.createElement("span");
-      gameText.textContent = mod.gameLabel;
-      gameTag.appendChild(dot);
-      gameTag.appendChild(gameText);
-      modTags.appendChild(gameTag);
+      var tagText = document.createElement("span");
+      tagText.textContent = mod.gameLabel;
+      tag.appendChild(dot);
+      tag.appendChild(tagText);
 
-      if (mod.popular) {
-        var popTag = document.createElement("span");
-        popTag.className = "tag tag-popular";
-        popTag.textContent = "Popular";
-        modTags.appendChild(popTag);
-      }
+      var platform = document.createElement("span");
+      platform.className = "mod-platform";
+      platform.textContent = mod.platform;
 
-      var platformLabel = document.createElement("span");
-      platformLabel.className = "mod-platform";
-      platformLabel.textContent = mod.platform;
-
-      metaRow.appendChild(modTags);
-      metaRow.appendChild(platformLabel);
+      metaRow.appendChild(tag);
+      metaRow.appendChild(platform);
 
       var title = document.createElement("h3");
       title.className = "mod-title";
@@ -200,97 +139,220 @@
       bodyTop.appendChild(title);
       bodyTop.appendChild(desc);
 
-      var footer = document.createElement("div");
-      footer.className = "mod-card-footer";
+      var actions = document.createElement("div");
+      actions.className = "mod-actions";
 
-      var link = document.createElement("a");
-      link.className = "btn btn-secondary btn-compact";
-      link.href = mod.url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      var linkText = document.createElement("span");
-      linkText.textContent = mod.ctaLabel;
-      link.appendChild(linkText);
-      link.appendChild(createSvgIcon("external"));
-      footer.appendChild(link);
+      var previewBtn = document.createElement("button");
+      previewBtn.type = "button";
+      previewBtn.className = "btn btn-outline btn-compact";
+      previewBtn.textContent = "Preview";
+      previewBtn.addEventListener("click", function () {
+        if (!didDrag) openModDialog(mod);
+      });
+
+      var downloadLink = document.createElement("a");
+      downloadLink.className = "btn btn-accent btn-compact";
+      downloadLink.href = mod.url;
+      downloadLink.target = "_blank";
+      downloadLink.rel = "noopener noreferrer";
+      var dlText = document.createElement("span");
+      dlText.textContent = mod.ctaLabel;
+      downloadLink.appendChild(dlText);
+      downloadLink.appendChild(createExternalIcon());
+
+      actions.appendChild(previewBtn);
+      actions.appendChild(downloadLink);
 
       body.appendChild(bodyTop);
-      body.appendChild(footer);
+      body.appendChild(actions);
 
       card.appendChild(thumbWrap);
       card.appendChild(body);
       frag.appendChild(card);
     });
 
-    modsCarousel.appendChild(frag);
-
+    modsTrack.appendChild(frag);
     Object.keys(counts).forEach(function (key) {
       var badge = document.querySelector('[data-count-for="' + key + '"]');
       if (badge) badge.textContent = String(counts[key]);
     });
   }
 
-  function renderPlatforms() {
-    var frag = document.createDocumentFragment();
-    data.platforms.forEach(function (p) {
-      var link = document.createElement("a");
-      link.className = "platform-item";
-      link.href = p.url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-
-      var top = document.createElement("div");
-      var name = document.createElement("h3");
-      name.className = "platform-name";
-      name.textContent = p.name;
-
-      var meta = document.createElement("p");
-      meta.className = "platform-meta";
-      meta.textContent = p.handle + " · " + p.games;
-
-      top.appendChild(name);
-      top.appendChild(meta);
-
-      var action = document.createElement("span");
-      action.className = "platform-action";
-      var actionText = document.createElement("span");
-      actionText.textContent = "Open Profile";
-      action.appendChild(actionText);
-      action.appendChild(createSvgIcon("external"));
-
-      link.appendChild(top);
-      link.appendChild(action);
-      frag.appendChild(link);
-    });
-    platformsGrid.appendChild(frag);
-  }
-
-  function renderYoutubeHighlights() {
+  function renderReelHighlights() {
     var frag = document.createDocumentFragment();
     data.creator.youtube.highlights.forEach(function (item) {
       var row = document.createElement("a");
-      row.className = "youtube-row";
+      row.className = "reel-topic-row";
       row.href = item.url;
       row.target = "_blank";
       row.rel = "noopener noreferrer";
 
-      var textWrap = document.createElement("div");
-      var title = document.createElement("p");
-      title.className = "youtube-row-title";
-      title.textContent = item.title;
+      var left = document.createElement("div");
+      var t = document.createElement("p");
+      t.className = "marquee-title";
+      t.textContent = item.title;
+      var s = document.createElement("p");
+      s.className = "marquee-sub";
+      s.textContent = item.topic + " · Watch on YouTube";
+      left.appendChild(t);
+      left.appendChild(s);
 
-      var topic = document.createElement("p");
-      topic.className = "youtube-row-topic";
-      topic.textContent = item.topic + " · YouTube Channel";
-
-      textWrap.appendChild(title);
-      textWrap.appendChild(topic);
-
-      row.appendChild(textWrap);
-      row.appendChild(createSvgIcon("play"));
+      row.appendChild(left);
+      row.appendChild(createExternalIcon());
       frag.appendChild(row);
     });
-    youtubeHighlights.appendChild(frag);
+    reelHighlights.appendChild(frag);
+  }
+
+  function renderGamePacks() {
+    var frag = document.createDocumentFragment();
+    data.gamePacks.forEach(function (pack) {
+      var card = document.createElement("article");
+      card.className = "pack-card";
+
+      var bg = document.createElement("div");
+      bg.className = "pack-bg";
+      var img = document.createElement("img");
+      img.src = pack.thumb;
+      img.alt = pack.thumbAlt;
+      img.loading = "lazy";
+      bg.appendChild(img);
+
+      var scrim = document.createElement("div");
+      scrim.className = "pack-scrim";
+      scrim.setAttribute("aria-hidden", "true");
+
+      var badge = document.createElement("span");
+      badge.className = "pack-badge";
+      badge.textContent = pack.badge;
+
+      var content = document.createElement("div");
+      content.className = "pack-content";
+
+      var title = document.createElement("h3");
+      title.className = "pack-title";
+      title.textContent = pack.title;
+
+      var sub = document.createElement("p");
+      sub.className = "pack-sub";
+      sub.textContent = pack.subtitle;
+
+      var desc = document.createElement("p");
+      desc.className = "pack-desc";
+      desc.textContent = pack.description;
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-outline btn-compact";
+      btn.textContent = "Filter " + pack.title + " Mods";
+      btn.addEventListener("click", function () {
+        setActiveFilter(pack.game);
+        scrollToTarget("#mods");
+      });
+
+      content.appendChild(title);
+      content.appendChild(sub);
+      content.appendChild(desc);
+      content.appendChild(btn);
+
+      card.appendChild(bg);
+      card.appendChild(scrim);
+      card.appendChild(badge);
+      card.appendChild(content);
+      frag.appendChild(card);
+    });
+    packsGrid.appendChild(frag);
+  }
+
+  function renderPlatforms() {
+    var frag = document.createDocumentFragment();
+    data.platforms.forEach(function (p) {
+      var row = document.createElement("a");
+      row.className = "process-row";
+      row.href = p.url;
+      row.target = "_blank";
+      row.rel = "noopener noreferrer";
+
+      var num = document.createElement("span");
+      num.className = "process-num";
+      num.textContent = p.num;
+
+      var colName = document.createElement("div");
+      var name = document.createElement("h3");
+      name.className = "process-name";
+      name.textContent = p.name;
+      var handle = document.createElement("p");
+      handle.className = "process-handle";
+      handle.textContent = "Profile: " + p.handle;
+      colName.appendChild(name);
+      colName.appendChild(handle);
+
+      var desc = document.createElement("p");
+      desc.className = "process-desc";
+      desc.textContent = p.games;
+
+      var thumb = document.createElement("img");
+      thumb.className = "process-thumb";
+      if (p.thumbFit === "contain") {
+        thumb.style.objectFit = "contain";
+        thumb.style.padding = "0.25rem";
+        thumb.style.backgroundColor = p.thumbBg || "#050507";
+      }
+      thumb.src = p.thumb;
+      thumb.alt = p.name + " showcase thumbnail";
+      thumb.loading = "lazy";
+
+      row.appendChild(num);
+      row.appendChild(colName);
+      row.appendChild(desc);
+      row.appendChild(thumb);
+      frag.appendChild(row);
+    });
+    processList.appendChild(frag);
+  }
+
+  function renderMarquee(container, items) {
+    var frag = document.createDocumentFragment();
+    // Duplicate twice for seamless infinite horizontal sliding
+    var doubled = items.concat(items);
+    doubled.forEach(function (item) {
+      var card = document.createElement("a");
+      card.className = item.accent ? "marquee-card marquee-card--accent" : "marquee-card";
+      card.href = item.url;
+      card.target = "_blank";
+      card.rel = "noopener noreferrer";
+
+      var top = document.createElement("div");
+      var stat = document.createElement("p");
+      stat.className = "marquee-stat";
+      stat.textContent = item.stat;
+      var label = document.createElement("p");
+      label.className = "marquee-label";
+      label.textContent = item.label;
+      top.appendChild(stat);
+      top.appendChild(label);
+
+      var quote = document.createElement("p");
+      quote.className = "marquee-quote";
+      quote.textContent = item.quote;
+
+      var foot = document.createElement("div");
+      foot.className = "marquee-foot";
+      var footTitle = document.createElement("p");
+      footTitle.className = "marquee-title";
+      footTitle.textContent = item.footer;
+      var footSub = document.createElement("p");
+      footSub.className = "marquee-sub";
+      footSub.textContent = item.sub;
+      foot.appendChild(footTitle);
+      foot.appendChild(footSub);
+
+      card.appendChild(top);
+      card.appendChild(quote);
+      card.appendChild(foot);
+      frag.appendChild(card);
+    });
+    container.appendChild(frag);
   }
 
   function renderSocials() {
@@ -299,92 +361,87 @@
       var card = document.createElement("div");
       card.className = "social-card";
 
-      var info = document.createElement("div");
-      info.className = "social-info";
-
-      var iconBox = document.createElement("div");
-      iconBox.className = "social-icon-box";
-      var iconKind = s.id.indexOf("discord") === 0 ? "discord" : s.id;
-      iconBox.appendChild(createSvgIcon(iconKind));
-
-      var text = document.createElement("div");
+      var left = document.createElement("div");
       var name = document.createElement("h3");
       name.className = "social-name";
       name.textContent = s.name;
-
       var detail = document.createElement("p");
       detail.className = "social-detail";
       detail.textContent = s.detail;
+      left.appendChild(name);
+      left.appendChild(detail);
 
-      text.appendChild(name);
-      text.appendChild(detail);
-      info.appendChild(iconBox);
-      info.appendChild(text);
-
-      var actions = document.createElement("div");
-      actions.className = "social-actions";
+      var btns = document.createElement("div");
+      btns.className = "social-btns";
 
       var copyBtn = document.createElement("button");
       copyBtn.type = "button";
-      copyBtn.className = "btn btn-ghost btn-compact";
+      copyBtn.className = "btn btn-outline btn-compact";
       copyBtn.textContent = s.copyLabel;
       copyBtn.addEventListener("click", function () {
         copyToClipboard(s.copyValue, copyBtn, s.copyLabel, s.name);
       });
 
       var openLink = document.createElement("a");
-      openLink.className = "btn btn-secondary btn-compact";
+      openLink.className = "btn btn-accent btn-compact";
       openLink.href = s.url;
       openLink.target = "_blank";
       openLink.rel = "noopener noreferrer";
-      var openText = document.createElement("span");
-      openText.textContent = s.actionLabel;
-      openLink.appendChild(openText);
-      openLink.appendChild(createSvgIcon("external"));
+      var span = document.createElement("span");
+      span.textContent = s.actionLabel;
+      openLink.appendChild(span);
+      openLink.appendChild(createExternalIcon());
 
-      actions.appendChild(copyBtn);
-      actions.appendChild(openLink);
+      btns.appendChild(copyBtn);
+      btns.appendChild(openLink);
 
-      card.appendChild(info);
-      card.appendChild(actions);
+      card.appendChild(left);
+      card.appendChild(btns);
       frag.appendChild(card);
     });
-    socialsGrid.appendChild(frag);
+    socialsRow.appendChild(frag);
   }
 
   /* ========================================================================
-     MOD FILTERING & CAROUSEL CONTROLS
+     MOD FILTER, DRAG-TO-SLIDE, FLIP GRID TOGGLE & PREVIEW DIALOG
      ======================================================================== */
-  function updateCarouselButtons() {
-    var maxScroll = Math.max(0, modsCarousel.scrollWidth - modsCarousel.clientWidth - 2);
-    carouselPrev.disabled = modsCarousel.scrollLeft <= 2;
-    carouselNext.disabled = modsCarousel.scrollLeft >= maxScroll;
+  function updateTrackButtons() {
+    if (state.isGrid) {
+      trackPrev.disabled = true;
+      trackNext.disabled = true;
+      return;
+    }
+    var maxScroll = Math.max(0, modsTrack.scrollWidth - modsTrack.clientWidth - 2);
+    trackPrev.disabled = modsTrack.scrollLeft <= 2;
+    trackNext.disabled = modsTrack.scrollLeft >= maxScroll;
   }
 
-  function slideModsBy(dir) {
-    var firstVisible = modsCarousel.querySelector(".mod-card:not([hidden])");
-    var step = firstVisible ? firstVisible.getBoundingClientRect().width + 20 : 340;
+  function slideTrackBy(dir) {
+    if (state.isGrid) return;
+    var firstVisible = modsTrack.querySelector(".mod-card:not([hidden])");
+    var step = firstVisible ? firstVisible.getBoundingClientRect().width + 20 : 360;
     var targetX = Math.max(
       0,
-      Math.min(modsCarousel.scrollWidth - modsCarousel.clientWidth, modsCarousel.scrollLeft + dir * step)
+      Math.min(modsTrack.scrollWidth - modsTrack.clientWidth, modsTrack.scrollLeft + dir * step)
     );
 
     if (!reduceMotion && window.gsap && window.ScrollToPlugin) {
-      window.gsap.to(modsCarousel, {
+      window.gsap.to(modsTrack, {
         duration: 0.36,
         ease: "power2.out",
         scrollTo: { x: targetX },
-        onComplete: updateCarouselButtons
+        onComplete: updateTrackButtons
       });
     } else {
-      modsCarousel.scrollLeft = targetX;
-      updateCarouselButtons();
+      modsTrack.scrollLeft = targetX;
+      updateTrackButtons();
     }
   }
 
-  function applyModFilter() {
-    var cards = Array.prototype.slice.call(modsCarousel.querySelectorAll(".mod-card"));
+  function applyFilter() {
+    var cards = Array.prototype.slice.call(modsTrack.querySelectorAll(".mod-card"));
     var q = state.query.trim().toLowerCase();
+    var flipState = !reduceMotion && window.gsap && window.Flip ? window.Flip.getState(cards) : null;
 
     var visibleCount = 0;
     cards.forEach(function (card) {
@@ -395,43 +452,46 @@
       if (show) visibleCount += 1;
     });
 
-    modsCarousel.hidden = visibleCount === 0;
+    modsTrack.hidden = visibleCount === 0;
     modsEmpty.hidden = visibleCount > 0;
-    modsCarousel.scrollLeft = 0;
+    modsTrack.scrollLeft = 0;
     resultCount.textContent =
-      visibleCount === 1 ? "Showing 1 release" : "Showing " + visibleCount + " releases";
+      (state.isGrid ? "Click a card to preview · " : "Drag the row · Click a card to preview · ") +
+      (visibleCount === 1 ? "Showing 1 release" : "Showing " + visibleCount + " releases");
 
-    updateCarouselButtons();
+    updateTrackButtons();
 
-    if (!reduceMotion && window.gsap && visibleCount > 0) {
-      var visibleCards = modsCarousel.querySelectorAll(".mod-card:not([hidden])");
-      window.gsap.fromTo(
-        visibleCards,
-        { opacity: 0, x: 18 },
-        { opacity: 1, x: 0, duration: 0.28, stagger: 0.03, ease: "power2.out", clearProps: "transform,opacity" }
-      );
+    if (flipState) {
+      window.Flip.from(flipState, {
+        duration: 0.28,
+        ease: "power2.out",
+        scale: false,
+        stagger: 0.02,
+        onComplete: function () {
+          if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+        }
+      });
+    } else if (window.ScrollTrigger) {
+      window.ScrollTrigger.refresh();
     }
   }
 
   function setActiveFilter(nextFilter) {
     state.filter = nextFilter;
     filterTabs.forEach(function (tab) {
-      var active = tab.getAttribute("data-filter") === nextFilter;
-      tab.setAttribute("aria-selected", active ? "true" : "false");
+      tab.setAttribute("aria-selected", tab.getAttribute("data-filter") === nextFilter ? "true" : "false");
     });
-    applyModFilter();
+    applyFilter();
   }
 
-  function setupFilters() {
+  function setupModInteractions() {
     filterTabs.forEach(function (tab, idx) {
       tab.addEventListener("click", function () {
         setActiveFilter(tab.getAttribute("data-filter"));
       });
-
       tab.addEventListener("keydown", function (e) {
         if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
           e.preventDefault();
-          e.stopPropagation();
           var dir = e.key === "ArrowRight" ? 1 : -1;
           var nextIdx = (idx + dir + filterTabs.length) % filterTabs.length;
           filterTabs[nextIdx].focus();
@@ -442,7 +502,7 @@
 
     searchInput.addEventListener("input", function () {
       state.query = searchInput.value;
-      applyModFilter();
+      applyFilter();
     });
 
     resetBtn.addEventListener("click", function () {
@@ -451,237 +511,139 @@
       setActiveFilter("all");
     });
 
-    carouselPrev.addEventListener("click", function () {
-      slideModsBy(-1);
+    trackPrev.addEventListener("click", function () { slideTrackBy(-1); });
+    trackNext.addEventListener("click", function () { slideTrackBy(1); });
+
+    toggleLayoutBtn.addEventListener("click", function () {
+      var cards = Array.prototype.slice.call(modsTrack.querySelectorAll(".mod-card"));
+      var flipState = !reduceMotion && window.gsap && window.Flip ? window.Flip.getState(cards) : null;
+      state.isGrid = !state.isGrid;
+      modsTrack.classList.toggle("is-grid", state.isGrid);
+      toggleLayoutBtn.setAttribute("aria-pressed", state.isGrid ? "true" : "false");
+      toggleLayoutBtn.textContent = state.isGrid ? "Slide Row" : "Enlarge Grid";
+      applyFilter();
+      if (flipState) {
+        window.Flip.from(flipState, { duration: 0.35, ease: "power2.out", scale: false });
+      }
     });
 
-    carouselNext.addEventListener("click", function () {
-      slideModsBy(1);
+    // Mouse drag-to-slide on horizontal row
+    var isDown = false;
+    var startX = 0;
+    var scrollLeftStart = 0;
+
+    modsTrack.addEventListener("mousedown", function (e) {
+      if (state.isGrid || e.target.closest("a, button")) return;
+      isDown = true;
+      didDrag = false;
+      startX = e.pageX - modsTrack.offsetLeft;
+      scrollLeftStart = modsTrack.scrollLeft;
+      modsTrack.classList.add("is-dragging");
     });
 
-    modsCarousel.addEventListener("scroll", updateCarouselButtons, { passive: true });
-    window.addEventListener("resize", updateCarouselButtons);
-    updateCarouselButtons();
+    window.addEventListener("mousemove", function (e) {
+      if (!isDown) return;
+      var x = e.pageX - modsTrack.offsetLeft;
+      var walk = x - startX;
+      if (Math.abs(walk) > 6) didDrag = true;
+      modsTrack.scrollLeft = scrollLeftStart - walk * 1.25;
+    });
+
+    window.addEventListener("mouseup", function () {
+      if (!isDown) return;
+      isDown = false;
+      modsTrack.classList.remove("is-dragging");
+      setTimeout(function () { didDrag = false; }, 50);
+    });
+
+    modsTrack.addEventListener("scroll", updateTrackButtons, { passive: true });
+    window.addEventListener("resize", updateTrackButtons);
+    updateTrackButtons();
+  }
+
+  function openModDialog(mod) {
+    dialogImg.src = mod.thumbnail;
+    dialogImg.alt = mod.thumbnailAlt;
+    dialogImg.style.objectFit = mod.thumbFit === "contain" ? "contain" : "cover";
+    dialogImg.style.backgroundColor = mod.thumbBg || "transparent";
+    dialogMeta.textContent = mod.gameLabel + " · " + mod.platform;
+    dialogTitle.textContent = mod.title;
+    dialogDesc.textContent = mod.description;
+    dialogLink.href = mod.url;
+    dialogLink.textContent = mod.ctaLabel;
+    if (modDialog.showModal) modDialog.showModal();
+  }
+
+  function setupDialog() {
+    dialogClose.addEventListener("click", function () {
+      modDialog.close();
+    });
+    modDialog.addEventListener("click", function (e) {
+      if (e.target === modDialog) modDialog.close();
+    });
   }
 
   /* ========================================================================
-     SLIDE DECK NAVIGATION (GSAP xPercent + inert accessibility + swipe/keys)
+     MENU OVERLAY, THEME TOGGLE, SCROLL LINKS & CLIPBOARD
      ======================================================================== */
-  function goToSlide(nextIndex, animate) {
-    var total = slidePanels.length;
-    var clamped = Math.max(0, Math.min(total - 1, nextIndex));
-    var prevIndex = state.slideIndex;
-    state.slideIndex = clamped;
-
-    slidePanels.forEach(function (panel, i) {
-      panel.inert = i !== clamped;
-      if (i === clamped) {
-        panel.scrollTop = 0;
-      }
-    });
-
-    slideTargets.forEach(function (el) {
-      var targetIdx = Number(el.getAttribute("data-slide-target"));
-      if (el.classList.contains("slide-nav-btn") || el.classList.contains("slide-dot")) {
-        if (targetIdx === clamped) {
-          el.setAttribute("aria-current", "step");
-        } else {
-          el.removeAttribute("aria-current");
-        }
-      }
-    });
-
-    slideCounter.textContent = "Slide " + (clamped + 1) + " / " + total;
-    prevSlideBtn.disabled = clamped === 0;
-
-    if (clamped >= total - 1) {
-      nextSlideBtn.disabled = true;
-      nextSlideBtn.textContent = "Last slide";
-    } else {
-      nextSlideBtn.disabled = false;
-      var nextLabel = slidePanels[clamped + 1].getAttribute("data-slide-label");
-      nextSlideBtn.textContent = "Next: " + nextLabel;
-    }
-
-    var slideId = slidePanels[clamped].getAttribute("data-slide-id");
-    if (slideId && window.history && window.history.replaceState) {
-      window.history.replaceState(null, "", "#" + slideId);
-    }
-
-    if (clamped === 1) {
-      requestAnimationFrame(updateCarouselButtons);
-    }
-
-    var progressRatio = (clamped + 1) / total;
-    var shouldAnimate = animate !== false && !reduceMotion && Boolean(window.gsap);
-
-    if (shouldAnimate) {
-      window.gsap.to(slidesTrack, {
-        xPercent: -clamped * 100,
-        duration: 0.52,
-        ease: "power3.inOut",
-        overwrite: "auto"
-      });
-      window.gsap.to(slideProgressFill, {
-        scaleX: progressRatio,
-        duration: 0.4,
-        ease: "power2.out",
-        overwrite: "auto"
-      });
-
-      if (prevIndex !== clamped) {
-        var activeContainer = slidePanels[clamped].firstElementChild;
-        if (activeContainer) {
-          window.gsap.fromTo(
-            activeContainer,
-            { opacity: 0.72, y: 8 },
-            { opacity: 1, y: 0, duration: 0.38, ease: "power2.out", clearProps: "transform,opacity" }
-          );
-        }
-      }
-    } else {
-      slidesTrack.style.transform = "translateX(" + -clamped * 100 + "%)";
-      slideProgressFill.style.transform = "scaleX(" + progressRatio + ")";
-    }
+  function openMenu() {
+    menuOverlay.hidden = false;
+    menuOpenBtn.setAttribute("aria-expanded", "true");
+    menuCloseBtn.focus();
   }
 
-  function setupSlideNavigation() {
-    slideTargets.forEach(function (el) {
-      el.addEventListener("click", function () {
-        var idx = Number(el.getAttribute("data-slide-target"));
-        closeDrawer();
-        goToSlide(idx, true);
-      });
-    });
+  function closeMenu() {
+    menuOverlay.hidden = true;
+    menuOpenBtn.setAttribute("aria-expanded", "false");
+  }
 
-    prevSlideBtn.addEventListener("click", function () {
-      goToSlide(state.slideIndex - 1, true);
+  function setupMenu() {
+    menuOpenBtn.addEventListener("click", openMenu);
+    menuCloseBtn.addEventListener("click", function () {
+      closeMenu();
+      menuOpenBtn.focus();
     });
-
-    nextSlideBtn.addEventListener("click", function () {
-      goToSlide(state.slideIndex + 1, true);
-    });
-
     document.addEventListener("keydown", function (e) {
-      var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
-      if (tag === "input" || tag === "textarea") return;
-      if (e.target && e.target.closest && e.target.closest(".mods-carousel")) return;
-      if (e.target && e.target.closest && e.target.closest("[role='tablist']")) return;
-
-      if (e.key === "ArrowRight") {
-        e.preventDefault();
-        goToSlide(state.slideIndex + 1, true);
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        goToSlide(state.slideIndex - 1, true);
+      if (e.key === "Escape" && !menuOverlay.hidden) {
+        closeMenu();
+        menuOpenBtn.focus();
       }
     });
-
-    var touchStartX = 0;
-    var touchStartY = 0;
-    var ignoreSwipe = false;
-
-    slidesViewport.addEventListener(
-      "touchstart",
-      function (e) {
-        if (!e.touches || e.touches.length !== 1) return;
-        ignoreSwipe = Boolean(e.target && e.target.closest && e.target.closest(".mods-carousel"));
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-      },
-      { passive: true }
-    );
-
-    slidesViewport.addEventListener(
-      "touchend",
-      function (e) {
-        if (ignoreSwipe || !e.changedTouches || e.changedTouches.length !== 1) return;
-        var dx = e.changedTouches[0].clientX - touchStartX;
-        var dy = e.changedTouches[0].clientY - touchStartY;
-        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-          goToSlide(dx < 0 ? state.slideIndex + 1 : state.slideIndex - 1, true);
-        }
-      },
-      { passive: true }
-    );
-
-    // Check URL hash on initial load
-    var initialHash = window.location.hash ? window.location.hash.slice(1) : "";
-    var hashIdx = 0;
-    if (initialHash) {
-      slidePanels.forEach(function (panel, idx) {
-        if (panel.getAttribute("data-slide-id") === initialHash) hashIdx = idx;
-      });
-    }
-    goToSlide(hashIdx, false);
   }
 
-  /* ========================================================================
-     CLIPBOARD & TOAST
-     ======================================================================== */
-  function showToast(message) {
-    toastEl.textContent = message;
-    toastEl.hidden = false;
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () {
-      toastEl.hidden = true;
-    }, 2200);
-  }
-
-  function fallbackCopy(text) {
-    var area = document.createElement("textarea");
-    area.value = text;
-    area.setAttribute("readonly", "");
-    area.style.position = "fixed";
-    area.style.opacity = "0";
-    document.body.appendChild(area);
-    area.select();
-    try {
-      document.execCommand("copy");
-    } finally {
-      document.body.removeChild(area);
-    }
-  }
-
-  function copyToClipboard(text, btn, defaultLabel, itemName) {
-    var finish = function () {
-      btn.textContent = "Copied";
-      showToast(itemName + " copied");
-      setTimeout(function () {
-        btn.textContent = defaultLabel;
-      }, 1600);
-    };
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(finish, function () {
-        fallbackCopy(text);
-        finish();
-      });
+  function scrollToTarget(targetSel) {
+    var el = targetSel ? document.querySelector(targetSel) : null;
+    if (!el) return;
+    if (!reduceMotion && window.gsap && window.ScrollToPlugin) {
+      window.gsap.to(window, { duration: 0.65, ease: "power2.inOut", scrollTo: { y: el, offsetY: 64 } });
     } else {
-      fallbackCopy(text);
-      finish();
+      el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
     }
   }
 
-  /* ========================================================================
-     THEME TOGGLE & MOBILE DRAWER
-     ======================================================================== */
+  function setupScrollLinks() {
+    Array.prototype.slice.call(document.querySelectorAll("[data-scroll-target]")).forEach(function (link) {
+      link.addEventListener("click", function (e) {
+        e.preventDefault();
+        if (!menuOverlay.hidden) closeMenu();
+        scrollToTarget(link.getAttribute("data-scroll-target"));
+      });
+    });
+  }
+
   function applyTheme(theme) {
-    var isDark = theme === "dark";
-    if (isDark) {
-      document.documentElement.setAttribute("data-theme", "dark");
-      moonIcon.setAttribute("hidden", "");
-      sunIcon.removeAttribute("hidden");
-    } else {
-      document.documentElement.removeAttribute("data-theme");
+    var isLight = theme === "light";
+    if (isLight) {
+      document.documentElement.setAttribute("data-theme", "light");
       moonIcon.removeAttribute("hidden");
       sunIcon.setAttribute("hidden", "");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+      moonIcon.setAttribute("hidden", "");
+      sunIcon.removeAttribute("hidden");
     }
-    themeToggle.setAttribute("aria-pressed", isDark ? "true" : "false");
-    themeToggle.setAttribute(
-      "aria-label",
-      isDark ? "Switch to light theme" : "Switch to dark theme"
-    );
+    themeToggle.setAttribute("aria-pressed", isLight ? "false" : "true");
+    themeToggle.setAttribute("aria-label", isLight ? "Switch to dark theme" : "Switch to light theme");
   }
 
   function setupTheme() {
@@ -694,50 +656,54 @@
     applyTheme(saved === "light" ? "light" : "dark");
 
     themeToggle.addEventListener("click", function () {
-      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
       applyTheme(next);
       try {
         localStorage.setItem("sujal-hub-theme", next);
-      } catch (e) {
-        /* ignore storage restrictions */
-      }
+      } catch (e) {}
     });
   }
 
-  function closeDrawer() {
-    mobileDrawer.hidden = true;
-    mobileMenuBtn.setAttribute("aria-expanded", "false");
-    mobileMenuBtn.setAttribute("aria-label", "Open slide menu");
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2200);
   }
 
-  function setupMobileDrawer() {
-    mobileMenuBtn.addEventListener("click", function () {
-      var open = mobileDrawer.hidden;
-      mobileDrawer.hidden = !open;
-      mobileMenuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-      mobileMenuBtn.setAttribute(
-        "aria-label",
-        open ? "Close slide menu" : "Open slide menu"
-      );
-    });
-
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !mobileDrawer.hidden) {
-        closeDrawer();
-        mobileMenuBtn.focus();
-      }
-    });
+  function copyToClipboard(text, btn, defaultLabel, itemName) {
+    var finish = function () {
+      btn.textContent = "Copied";
+      showToast(itemName + " copied");
+      setTimeout(function () { btn.textContent = defaultLabel; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(finish, function () { finish(); });
+    } else {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand("copy"); } finally { document.body.removeChild(area); }
+      finish();
+    }
   }
 
   /* ========================================================================
-     GSAP INITIALIZATION
+     GSAP SCROLL-DRIVEN SLIDING CHOREOGRAPHY (Sami Okafor Motion Style)
      ======================================================================== */
   function setupGsap() {
     if (!window.gsap) return;
     var gsap = window.gsap;
-    if (window.ScrollToPlugin) gsap.registerPlugin(window.ScrollToPlugin);
+    var plugins = [];
+    if (window.ScrollTrigger) plugins.push(window.ScrollTrigger);
+    if (window.Flip) plugins.push(window.Flip);
+    if (window.ScrollToPlugin) plugins.push(window.ScrollToPlugin);
+    if (plugins.length) gsap.registerPlugin.apply(gsap, plugins);
 
-    gsap.defaults({ duration: 0.35, ease: "power2.out" });
+    gsap.defaults({ duration: 0.45, ease: "power2.out" });
 
     var mm = gsap.matchMedia();
     mm.add(
@@ -749,38 +715,105 @@
         reduceMotion = Boolean(context.conditions.reduced);
         if (reduceMotion) return;
 
-        var heroItems = gsap.utils.toArray("[data-hero-anim]");
-        if (heroItems.length && state.slideIndex === 0) {
-          gsap.timeline().from(heroItems, {
-            opacity: 0,
-            y: 12,
-            stagger: 0.08,
-            clearProps: "transform,opacity"
+        // 1. Hero Entrance Timeline
+        gsap.timeline().from("[data-hero-anim]", {
+          opacity: 0,
+          y: 18,
+          stagger: 0.09,
+          clearProps: "transform,opacity"
+        });
+
+        // 2. Hero interactive spotlight glow using gsap.quickTo()
+        var heroSection = document.getElementById("top");
+        var spotlight = document.getElementById("hero-spotlight");
+        if (heroSection && spotlight) {
+          var xTo = gsap.quickTo(spotlight, "x", { duration: 0.35, ease: "power3.out" });
+          var yTo = gsap.quickTo(spotlight, "y", { duration: 0.35, ease: "power3.out" });
+          heroSection.addEventListener("mouseenter", function () {
+            gsap.to(spotlight, { opacity: 1, duration: 0.3 });
+          });
+          heroSection.addEventListener("mouseleave", function () {
+            gsap.to(spotlight, { opacity: 0, duration: 0.3 });
+          });
+          heroSection.addEventListener("mousemove", function (e) {
+            xTo(e.clientX);
+            yTo(e.clientY);
           });
         }
 
-        var cleanups = [];
-        var buttons = gsap.utils.toArray(".btn");
-        buttons.forEach(function (btn) {
-          var enter = function () {
-            if (!btn.disabled) gsap.to(btn, { y: -1, duration: 0.14, overwrite: "auto" });
-          };
-          var leave = function () {
-            gsap.to(btn, { y: 0, duration: 0.14, overwrite: "auto" });
-          };
-          btn.addEventListener("mouseenter", enter);
-          btn.addEventListener("mouseleave", leave);
-          cleanups.push(function () {
-            btn.removeEventListener("mouseenter", enter);
-            btn.removeEventListener("mouseleave", leave);
-          });
-        });
+        // 3. Scroll-scrubbed sliding pills inside Statement
+        if (window.ScrollTrigger) {
+          gsap.fromTo(
+            "[data-pill-slide='left']",
+            { x: -16 },
+            {
+              x: 16,
+              ease: "none",
+              scrollTrigger: { trigger: "#statement", start: "top 85%", end: "bottom 20%", scrub: 1 }
+            }
+          );
+          gsap.fromTo(
+            "[data-pill-slide='right']",
+            { x: 16 },
+            {
+              x: -16,
+              ease: "none",
+              scrollTrigger: { trigger: "#statement", start: "top 85%", end: "bottom 20%", scrub: 1 }
+            }
+          );
 
-        return function () {
-          cleanups.forEach(function (fn) {
-            fn();
+          // 4. Sliding Numbered Platform Rows (01 - 05)
+          gsap.utils.toArray(".process-row").forEach(function (row, idx) {
+            gsap.from(row, {
+              x: idx % 2 === 0 ? -36 : 36,
+              duration: 0.55,
+              ease: "power2.out",
+              clearProps: "transform",
+              scrollTrigger: {
+                trigger: row,
+                start: "top 90%",
+                once: true
+              }
+            });
           });
-        };
+
+          // 5. YouTube Stage parallax backdrop
+          gsap.to(".reel-bg img", {
+            yPercent: -8,
+            ease: "none",
+            scrollTrigger: { trigger: ".reel-stage", start: "top bottom", end: "bottom top", scrub: 1 }
+          });
+
+          // 6. Floating Tilted Collage Parallax in Finale
+          gsap.to(".float-1, .float-3", {
+            yPercent: -18,
+            ease: "none",
+            scrollTrigger: { trigger: ".finale-section", start: "top bottom", end: "bottom top", scrub: 1 }
+          });
+          gsap.to(".float-2, .float-4", {
+            yPercent: 18,
+            ease: "none",
+            scrollTrigger: { trigger: ".finale-section", start: "top bottom", end: "bottom top", scrub: 1 }
+          });
+        }
+
+        // 7. Dual opposing infinite horizontal sliding marquees (pause on hover)
+        var topTween = gsap.to(marqueeTop, {
+          xPercent: -50,
+          duration: 28,
+          ease: "none",
+          repeat: -1
+        });
+        var botTween = gsap.fromTo(
+          marqueeBottom,
+          { xPercent: -50 },
+          { xPercent: 0, duration: 30, ease: "none", repeat: -1 }
+        );
+
+        marqueeTop.addEventListener("mouseenter", function () { topTween.pause(); });
+        marqueeTop.addEventListener("mouseleave", function () { topTween.play(); });
+        marqueeBottom.addEventListener("mouseenter", function () { botTween.pause(); });
+        marqueeBottom.addEventListener("mouseleave", function () { botTween.play(); });
       }
     );
   }
@@ -788,14 +821,17 @@
   /* ========================================================================
      INIT
      ======================================================================== */
-  renderPillars();
   renderMods();
+  renderReelHighlights();
+  renderGamePacks();
   renderPlatforms();
-  renderYoutubeHighlights();
+  renderMarquee(marqueeTop, data.marqueeTop);
+  renderMarquee(marqueeBottom, data.marqueeBottom);
   renderSocials();
-  setupFilters();
+  setupModInteractions();
+  setupDialog();
+  setupMenu();
+  setupScrollLinks();
   setupTheme();
-  setupMobileDrawer();
-  setupSlideNavigation();
   setupGsap();
 })();

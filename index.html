@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Barlow+Condensed:wght@700;800&family=Caveat:wght@700&display=swap"
     rel="stylesheet"
   />
 
@@ -20,30 +20,33 @@
   <link rel="stylesheet" href="./styles.css" />
 
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollToPlugin.min.js"></script>
   <script defer src="./data.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
-  <a href="#main" class="skip-link">Skip to slides</a>
+  <a href="#main" class="skip-link">Skip to content</a>
 
-  <header class="top-bar">
-    <div class="container top-bar-inner">
-      <button type="button" class="brand-btn" data-slide-target="0" aria-label="Go to Overview slide">
-        <span>Sujal<span class="brand-mark" aria-hidden="true">®</span></span>
+  <header class="site-header">
+    <div class="container header-inner">
+      <button
+        type="button"
+        id="menu-open-btn"
+        class="menu-pill-btn"
+        aria-expanded="false"
+        aria-controls="menu-overlay"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 9h16M4 15h16"></path>
+        </svg>
+        <span>Menu</span>
       </button>
 
-      <nav aria-label="Slide navigation">
-        <ul class="slide-nav-list">
-          <li><button type="button" class="slide-nav-btn" data-slide-target="0" aria-current="step">Overview</button></li>
-          <li><button type="button" class="slide-nav-btn" data-slide-target="1">Mods</button></li>
-          <li><button type="button" class="slide-nav-btn" data-slide-target="2">YouTube</button></li>
-          <li><button type="button" class="slide-nav-btn" data-slide-target="3">Mod Sites</button></li>
-          <li><button type="button" class="slide-nav-btn" data-slide-target="4">Socials</button></li>
-        </ul>
-      </nav>
+      <a href="#top" class="brand-signature" data-scroll-target="#top">Sujal</a>
 
-      <div class="top-bar-actions">
+      <div class="header-right">
         <button
           type="button"
           id="theme-toggle"
@@ -60,297 +63,380 @@
           </svg>
         </button>
 
-        <a
-          href="https://www.youtube.com/@sujal001-d8t"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn btn-primary btn-compact btn-youtube-nav"
-        >
-          YouTube
-        </a>
-
-        <button
-          type="button"
-          id="mobile-menu-btn"
-          class="icon-btn mobile-menu-btn"
-          aria-label="Open slide menu"
-          aria-expanded="false"
-          aria-controls="mobile-drawer"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
-            <path d="M4 7h16M4 12h16M4 17h16"></path>
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <div id="mobile-drawer" class="mobile-drawer" hidden>
-      <div class="container">
-        <ul class="mobile-drawer-list">
-          <li><button type="button" class="slide-nav-btn mobile-slide-btn" data-slide-target="0" aria-current="step">Overview</button></li>
-          <li><button type="button" class="slide-nav-btn mobile-slide-btn" data-slide-target="1">Mods</button></li>
-          <li><button type="button" class="slide-nav-btn mobile-slide-btn" data-slide-target="2">YouTube</button></li>
-          <li><button type="button" class="slide-nav-btn mobile-slide-btn" data-slide-target="3">Mod Sites</button></li>
-          <li><button type="button" class="slide-nav-btn mobile-slide-btn" data-slide-target="4">Socials</button></li>
-          <li>
-            <a
-              href="https://www.youtube.com/@sujal001-d8t"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-primary"
-            >
-              Watch on YouTube
-            </a>
-          </li>
-        </ul>
+        <a href="#socials" class="say-hi-link" data-scroll-target="#socials">Say Hi</a>
       </div>
     </div>
   </header>
 
-  <main id="main" class="slides-viewport" aria-label="Creator showcase slides">
-    <div id="slides-track" class="slides-track">
-      <!-- SLIDE 1: OVERVIEW / HERO -->
-      <section class="slide-panel" data-slide="0" data-slide-id="overview" data-slide-label="Overview" aria-labelledby="overview-heading">
-        <div class="container slide-panel-center">
-          <div class="hero-stage">
-            <div class="hero-media">
-              <img
-                src="./assets/hero-banner.jpg"
-                alt="Pixel-art twilight sky with white clouds, crescent moon, stars, and mountain silhouettes"
-                class="hero-media-img"
-              />
-            </div>
-            <div class="hero-scrim-top" aria-hidden="true"></div>
-            <div class="hero-scrim-bottom" aria-hidden="true"></div>
+  <div id="menu-overlay" class="menu-overlay" role="dialog" aria-modal="true" aria-label="Site navigation" hidden>
+    <div class="menu-overlay-top">
+      <button type="button" id="menu-close-btn" class="menu-pill-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+        <span>Close</span>
+      </button>
+      <a href="#socials" class="say-hi-link" data-scroll-target="#socials">Discord &amp; Socials</a>
+    </div>
 
-            <div class="hero-top">
-              <h1 id="overview-heading" class="hero-wordmark" data-hero-anim>
-                Sujal<span class="hero-wordmark-mark" aria-hidden="true">®</span>
-              </h1>
-              <p class="hero-tagline-right" data-hero-anim>
-                Beyond Vanilla.<br />
-                GTA V, SA &amp; Minecraft.
-              </p>
-            </div>
+    <div class="menu-overlay-grid">
+      <ul class="menu-nav-list">
+        <li><a href="#top" class="menu-nav-link" data-scroll-target="#top"><span class="menu-nav-num">01</span><span>Home</span></a></li>
+        <li><a href="#statement" class="menu-nav-link" data-scroll-target="#statement"><span class="menu-nav-num">02</span><span>Overview</span></a></li>
+        <li><a href="#mods" class="menu-nav-link" data-scroll-target="#mods"><span class="menu-nav-num">03</span><span>Mod Showcase</span></a></li>
+        <li><a href="#youtube" class="menu-nav-link" data-scroll-target="#youtube"><span class="menu-nav-num">04</span><span>YouTube</span></a></li>
+        <li><a href="#platforms" class="menu-nav-link" data-scroll-target="#platforms"><span class="menu-nav-num">05</span><span>Mod Sites</span></a></li>
+        <li><a href="#socials" class="menu-nav-link" data-scroll-target="#socials"><span class="menu-nav-num">06</span><span>Socials</span></a></li>
+      </ul>
 
-            <div class="hero-bottom" data-hero-anim>
-              <p class="hero-lead">
-                Gameplay scripts, HUD overhauls, and Minecraft utility mods by Sujal (SUJALx7).
-              </p>
-              <div class="hero-actions">
-                <a
-                  href="https://www.youtube.com/@sujal001-d8t"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn-primary"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="2" y="5" width="20" height="14" rx="4"></rect>
-                    <polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"></polygon>
-                  </svg>
-                  <span>Watch on YouTube</span>
-                </a>
-                <button type="button" class="btn btn-secondary" data-slide-target="1">Browse Mods</button>
-                <a
-                  href="https://discord.gg/JWfjAPhA3"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn-dark-ghost"
-                >
-                  Join Discord
-                </a>
-              </div>
-            </div>
-          </div>
+      <div class="menu-overlay-card">
+        <img src="./assets/hero-banner.jpg" alt="Sujal pixel sky banner" class="menu-overlay-thumb" />
+        <p class="bento-label">YouTube · @sujal001-d8t</p>
+        <p class="mod-desc">Watch showcases for GTA VI HUD, Dismemberment Revanced, NPC Weapon Reactions, Woofix, and Crazy Speed.</p>
+        <a href="https://www.youtube.com/@sujal001-d8t" target="_blank" rel="noopener noreferrer" class="btn btn-accent">Open YouTube Channel</a>
+      </div>
+    </div>
 
-          <div id="pillars-grid" class="overview-pillars"></div>
+    <p class="bento-label">Sujal (SUJALx7) — GTA V · GTA San Andreas · Minecraft</p>
+  </div>
+
+  <main id="main">
+    <!-- SECTION 1: HERO -->
+    <section id="top" class="hero-section">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div id="hero-spotlight" class="hero-spotlight" aria-hidden="true"></div>
+
+      <div class="hero-portrait-wrap" aria-hidden="true">
+        <div class="hero-portrait-frame">
+          <img
+            src="./assets/youtube-banner.jpg"
+            alt=""
+            class="hero-portrait-img"
+          />
         </div>
-      </section>
+      </div>
 
-      <!-- SLIDE 2: MOD SHOWCASE (HORIZONTAL SLIDING CAROUSEL) -->
-      <section class="slide-panel" data-slide="1" data-slide-id="mods" data-slide-label="Mods" aria-labelledby="mods-heading" inert>
-        <div class="container slide-panel-center">
-          <div class="section-header">
-            <div>
-              <h2 id="mods-heading" class="section-title">Mod Showcase</h2>
-              <p class="section-subtitle">Slide across releases, filter by game, or search by title and mod site.</p>
-            </div>
-            <p id="result-count" class="result-count" aria-live="polite">Showing 10 releases</p>
-          </div>
-
-          <div class="mod-controls">
-            <div id="filter-tabs" class="filter-group" role="tablist" aria-label="Filter mods by game">
-              <button type="button" class="filter-btn" role="tab" data-filter="all" aria-selected="true">
-                <span>All</span>
-                <span class="filter-count" data-count-for="all">10</span>
-              </button>
-              <button type="button" class="filter-btn" role="tab" data-filter="gta5" aria-selected="false">
-                <span>GTA 5</span>
-                <span class="filter-count" data-count-for="gta5">6</span>
-              </button>
-              <button type="button" class="filter-btn" role="tab" data-filter="gtasa" aria-selected="false">
-                <span>GTA SA</span>
-                <span class="filter-count" data-count-for="gtasa">2</span>
-              </button>
-              <button type="button" class="filter-btn" role="tab" data-filter="minecraft" aria-selected="false">
-                <span>Minecraft</span>
-                <span class="filter-count" data-count-for="minecraft">2</span>
-              </button>
-            </div>
-
-            <div class="mod-controls-right">
-              <div class="search-wrap">
-                <label for="mod-search" class="sr-only">Search mods</label>
-                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7"></circle>
-                  <path d="m20 20-3.5-3.5"></path>
-                </svg>
-                <input
-                  id="mod-search"
-                  type="search"
-                  class="search-input"
-                  placeholder="Search mods or sites..."
-                  autocomplete="off"
-                />
-              </div>
-
-              <div class="carousel-controls" aria-label="Mod carousel controls">
-                <button type="button" id="carousel-prev" class="icon-btn" aria-label="Slide mods left">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="m15 18-6-6 6-6"></path>
-                  </svg>
-                </button>
-                <button type="button" id="carousel-next" class="icon-btn" aria-label="Slide mods right">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="m9 18 6-6-6-6"></path>
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div id="mods-carousel" class="mods-carousel" role="region" aria-label="Sliding mod cards" tabindex="0"></div>
-
-          <div id="mods-empty" class="empty-state" hidden>
-            <p class="empty-title">No matching mods found</p>
-            <p class="empty-desc">Clear the search text or switch back to all games to see every mod link.</p>
-            <button type="button" id="reset-filters-btn" class="btn btn-secondary btn-compact">Reset filters</button>
-          </div>
+      <div class="container">
+        <div class="hero-meta-bar" data-hero-anim>
+          <span>Sujal · SUJALx7</span>
+          <span>GTA V · GTA SA · Minecraft Modder</span>
         </div>
-      </section>
 
-      <!-- SLIDE 3: YOUTUBE SHOWCASE -->
-      <section class="slide-panel" data-slide="2" data-slide-id="youtube" data-slide-label="YouTube" aria-labelledby="youtube-heading" inert>
-        <div class="container slide-panel-center">
-          <div class="youtube-stage">
-            <div class="youtube-stage-bg">
-              <img
-                src="./assets/youtube-banner.jpg"
-                alt="Moody crimson and amber lit creator silhouette with headphones"
-                class="youtube-stage-img"
-              />
-            </div>
-            <div class="youtube-stage-scrim" aria-hidden="true"></div>
+        <div class="hero-bottom-grid">
+          <h1 class="display-xl hero-headline" data-hero-anim>
+            <span class="display-gradient">Mods Built To</span>
+            <span class="display-accent">Play Harder.</span>
+          </h1>
 
-            <div class="youtube-stage-content">
-              <span class="youtube-handle-pill">
-                <svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="2" y="5" width="20" height="14" rx="4"></rect>
-                  <polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"></polygon>
-                </svg>
-                <span>@sujal001-d8t</span>
-              </span>
-              <h2 id="youtube-heading" class="youtube-stage-title">Watch every mod in action on YouTube</h2>
-              <p class="youtube-stage-desc">
-                Mod showcases, crash physics demos, HUD walkthroughs, and install guides across GTA V, GTA San Andreas, and Minecraft.
-              </p>
+          <div class="hero-right-col" data-hero-anim>
+            <p class="hero-subcopy">
+              Custom scripts, HUD overhauls, physics tweaks, and Minecraft utility mods — plus showcases on YouTube.
+            </p>
+            <div class="hero-ctas">
+              <a href="#mods" class="btn btn-outline" data-scroll-target="#mods">Browse Mods</a>
               <a
                 href="https://www.youtube.com/@sujal001-d8t"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn btn-primary"
+                class="btn btn-accent"
+              >
+                Watch on YouTube
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: STATEMENT + INLINE SLIDING PILLS + BENTO STATS -->
+    <section id="statement" class="section" aria-labelledby="statement-heading">
+      <div class="container">
+        <p class="kicker">What I Build</p>
+        <h2 id="statement-heading" class="display-xl statement-text">
+          <span class="display-gradient">I Turn Vanilla</span>
+          <span class="display-gradient">
+            Games
+            <span class="inline-pill-media" data-pill-slide="left">
+              <img src="./assets/mod-gta6-hud.jpg" alt="GTA 6 HUD mod preview" />
+            </span>
+            Into
+          </span>
+          <span class="display-gradient">
+            Mods
+            <span class="inline-pill-media" data-pill-slide="right">
+              <img src="./assets/mod-woofix.jpg" alt="Woofix Minecraft mod preview" />
+            </span>
+            Players
+          </span>
+          <span class="display-gradient">Keep Installed.</span>
+        </h2>
+
+        <div class="bento-grid">
+          <div class="bento-card bento-feature">
+            <div class="bento-feature-bg">
+              <img src="./assets/hero-banner.jpg" alt="Pixel-art twilight sky banner" loading="lazy" />
+            </div>
+            <div class="bento-feature-scrim" aria-hidden="true"></div>
+            <p class="bento-label">Featured Releases Across 3 Games</p>
+            <p class="bento-big">10 Mods</p>
+          </div>
+
+          <div class="bento-right-col">
+            <div class="bento-card">
+              <p class="bento-label">Games Supported</p>
+              <div class="bento-formats-row">
+                <p class="bento-big bento-big-accent">3</p>
+                <div class="game-frame-boxes" aria-hidden="true">
+                  <span class="game-frame-box game-frame-box--active">GTA V</span>
+                  <span class="game-frame-box">GTA SA</span>
+                  <span class="game-frame-box">Minecraft</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bento-bottom-row">
+              <div class="bento-card">
+                <p class="bento-label">Mod Upload Sites</p>
+                <p class="bento-big">5</p>
+              </div>
+
+              <a
+                href="https://www.youtube.com/@sujal001-d8t"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="bento-card bento-accent-card"
+              >
+                <p class="bento-label">YouTube Channel</p>
+                <p class="bento-big">YT</p>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: HORIZONTAL DRAGGABLE / SLIDING MOD SHOWCASE -->
+    <section id="mods" class="section" aria-labelledby="mods-heading">
+      <div class="container">
+        <div class="section-split-head">
+          <div>
+            <p class="kicker">Selected Releases · All 10 Mods</p>
+            <h2 id="mods-heading" class="display-xl section-heading-lg">
+              <span class="display-gradient">Made For</span>
+              <span class="display-accent">Gameplay.</span>
+            </h2>
+          </div>
+          <p class="section-lead-right">
+            Filter by game, search by name, drag the row horizontally, or click any card to preview and download.
+          </p>
+        </div>
+
+        <div class="mod-toolbar">
+          <div id="filter-tabs" class="filter-group" role="tablist" aria-label="Filter mods by game">
+            <button type="button" class="filter-btn" role="tab" data-filter="all" aria-selected="true">
+              <span>All</span>
+              <span data-count-for="all">10</span>
+            </button>
+            <button type="button" class="filter-btn" role="tab" data-filter="gta5" aria-selected="false">
+              <span>GTA 5</span>
+              <span data-count-for="gta5">6</span>
+            </button>
+            <button type="button" class="filter-btn" role="tab" data-filter="gtasa" aria-selected="false">
+              <span>GTA SA</span>
+              <span data-count-for="gtasa">2</span>
+            </button>
+            <button type="button" class="filter-btn" role="tab" data-filter="minecraft" aria-selected="false">
+              <span>Minecraft</span>
+              <span data-count-for="minecraft">2</span>
+            </button>
+          </div>
+
+          <div class="search-wrap">
+            <label for="mod-search" class="sr-only">Search mods</label>
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <input id="mod-search" type="search" class="search-input" placeholder="Search mods or sites..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div id="mods-track" class="mods-track" role="region" aria-label="Mod showcase carousel"></div>
+
+        <div id="mods-empty" class="empty-state" hidden>
+          <p class="mod-title">No matching mods found</p>
+          <p class="mod-desc">Clear the search box or switch back to all games.</p>
+          <button type="button" id="reset-filters-btn" class="btn btn-outline btn-compact">Reset filters</button>
+        </div>
+
+        <div class="mods-track-footer">
+          <div class="track-arrows">
+            <button type="button" id="track-prev" class="icon-btn" aria-label="Slide mods left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+            </button>
+            <button type="button" id="track-next" class="icon-btn" aria-label="Slide mods right">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"></path>
+              </svg>
+            </button>
+          </div>
+
+          <p id="result-count" class="track-hint" aria-live="polite">Drag the row · Click a card to preview · Showing 10 releases</p>
+
+          <button type="button" id="toggle-layout-btn" class="btn btn-accent btn-compact" aria-pressed="false">Enlarge Grid</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: YOUTUBE SHOWCASE STAGE -->
+    <section id="youtube" class="section" aria-labelledby="youtube-heading">
+      <div class="container">
+        <div class="section-split-head">
+          <div>
+            <p class="kicker">Video Showcases · @sujal001-d8t</p>
+            <h2 id="youtube-heading" class="display-xl section-heading-lg">
+              <span class="display-gradient">Watch Every</span>
+              <span class="display-accent">Mod Live.</span>
+            </h2>
+          </div>
+          <p class="section-lead-right">
+            Real gameplay tests, crash physics showcases, HUD walkthroughs, and install previews on YouTube.
+          </p>
+        </div>
+
+        <div class="reel-stage">
+          <div class="reel-bg">
+            <img src="./assets/mod-gta6-hud.jpg" alt="GTA 6 HUD mod showcase video preview" loading="lazy" />
+          </div>
+          <div class="reel-scrim" aria-hidden="true"></div>
+
+          <div class="reel-top-meta">
+            <span>@SUJAL001-D8T</span>
+            <span>GTA V · GTA SA · MINECRAFT</span>
+          </div>
+
+          <div class="reel-body">
+            <div>
+              <h3 class="display-xl" style="font-size: clamp(2.25rem, 4.5vw, 3.75rem); margin-bottom: 1rem;">
+                See Every Script Before You Install.
+              </h3>
+              <a
+                href="https://www.youtube.com/@sujal001-d8t"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-accent"
               >
                 Open YouTube Channel
               </a>
             </div>
 
-            <div id="youtube-highlights" class="youtube-stage-list" aria-label="Channel showcase topics"></div>
+            <div id="reel-highlights" class="reel-highlights"></div>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- SLIDE 4: MOD UPLOAD SITES -->
-      <section class="slide-panel" data-slide="3" data-slide-id="platforms" data-slide-label="Mod Sites" aria-labelledby="platforms-heading" inert>
-        <div class="container slide-panel-center">
-          <div class="section-header">
-            <div>
-              <h2 id="platforms-heading" class="section-title">Mod Upload Sites</h2>
-              <p class="section-subtitle">Official creator profiles where all mods are uploaded and maintained.</p>
-            </div>
+    <!-- SECTION 5: 3 GAME FOCUS CARDS -->
+    <section id="games" class="section" aria-labelledby="games-heading">
+      <div class="container">
+        <div class="section-split-head">
+          <div>
+            <p class="kicker">Games Covered</p>
+            <h2 id="games-heading" class="display-xl section-heading-lg">
+              <span class="display-gradient">Three Worlds</span>
+              <span class="display-accent">Modded.</span>
+            </h2>
           </div>
-
-          <div id="platforms-grid" class="platforms-grid"></div>
+          <p class="section-lead-right">
+            Pick a game to jump straight to its releases in the mod row above.
+          </p>
         </div>
-      </section>
 
-      <!-- SLIDE 5: SOCIALS & SCENIC FOOTER -->
-      <section class="slide-panel" data-slide="4" data-slide-id="socials" data-slide-label="Socials" aria-labelledby="socials-heading" inert>
-        <div class="container slide-panel-center">
-          <div class="section-header">
-            <div>
-              <h2 id="socials-heading" class="section-title">Socials</h2>
-              <p class="section-subtitle">Join the Discord server, message Sujal directly, or check source repositories.</p>
-            </div>
+        <div id="packs-grid" class="packs-grid"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: MOD UPLOAD SITES (SLIDING NUMBERED ROWS 01-05) -->
+    <section id="platforms" class="section" aria-labelledby="platforms-heading">
+      <div class="container">
+        <div class="section-split-head">
+          <div>
+            <p class="kicker">Official Creator Profiles</p>
+            <h2 id="platforms-heading" class="display-xl section-heading-lg">
+              <span class="display-gradient">Where My</span>
+              <span class="display-accent">Mods Live.</span>
+            </h2>
           </div>
-
-          <div id="socials-grid" class="socials-grid"></div>
-
-          <footer class="footer-stage">
-            <div class="footer-scenic-bg">
-              <img
-                src="./assets/footer-scenic.jpg"
-                alt="Painterly Mediterranean coastal cliffs, calm blue water, and lighthouse"
-                class="footer-scenic-img"
-              />
-            </div>
-            <div class="footer-scenic-scrim" aria-hidden="true"></div>
-
-            <div class="footer-content">
-              <p class="footer-brand">Sujal® (SUJALx7)</p>
-              <p class="footer-tagline">GTA V, GTA San Andreas &amp; Minecraft mods — plus YouTube and Discord.</p>
-            </div>
-
-            <div class="footer-actions">
-              <button type="button" class="btn btn-secondary btn-compact" data-slide-target="0">Back to Start</button>
-            </div>
-          </footer>
+          <p class="section-lead-right">
+            All five platforms where my GTA V, GTA San Andreas, and Minecraft releases are uploaded.
+          </p>
         </div>
-      </section>
-    </div>
+
+        <div id="process-list" class="process-list"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: DUAL OPPOSING HORIZONTAL MARQUEES -->
+    <section id="highlights" class="marquee-band" aria-labelledby="highlights-heading">
+      <div class="container">
+        <p class="kicker">Release Highlights</p>
+        <h2 id="highlights-heading" class="display-xl section-heading-lg">
+          <span class="display-gradient">Built For</span>
+          <span class="display-accent">Players.</span>
+        </h2>
+      </div>
+
+      <div class="marquee-stack">
+        <div id="marquee-top" class="marquee-row" aria-label="Featured GTA 5 mod highlights"></div>
+        <div id="marquee-bottom" class="marquee-row" aria-label="GTA SA, Minecraft, and YouTube highlights"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 8: SOCIALS & CONTACT FINALE (FLOATING TILTED THUMBNAILS) -->
+    <section id="socials" class="finale-section" aria-labelledby="socials-heading">
+      <div class="floating-collage" aria-hidden="true">
+        <img src="./assets/mod-dismemberment.jpg" alt="" class="float-thumb float-1" loading="lazy" />
+        <img src="./assets/mod-npc-reactions.jpg" alt="" class="float-thumb float-2" loading="lazy" />
+        <img src="./assets/mod-cinematic-crash.jpg" alt="" class="float-thumb float-3" loading="lazy" />
+        <img src="./assets/mod-crazy-speed.jpg" alt="" class="float-thumb float-4" loading="lazy" />
+      </div>
+
+      <div class="container finale-inner">
+        <p class="kicker">Discord · Instagram · GitHub · YouTube</p>
+        <h2 id="socials-heading" class="display-xl finale-title">
+          <span class="display-gradient">Join The</span>
+          <span class="display-accent">Community?</span>
+        </h2>
+
+        <div class="finale-ctas">
+          <a href="https://discord.gg/JWfjAPhA3" target="_blank" rel="noopener noreferrer" class="btn btn-accent">Join Discord Server</a>
+          <a href="https://www.youtube.com/@sujal001-d8t" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Open YouTube</a>
+        </div>
+
+        <div id="socials-row" class="socials-row"></div>
+
+        <footer class="footer-bar">
+          <span>Sujal (SUJALx7) — GTA V, GTA San Andreas &amp; Minecraft Mods</span>
+          <a href="#top" class="btn btn-outline btn-compact" data-scroll-target="#top">Back to top</a>
+        </footer>
+      </div>
+    </section>
   </main>
 
-  <nav class="slide-dock" aria-label="Slide deck controls">
-    <div class="slide-progress-track" aria-hidden="true">
-      <div id="slide-progress-fill" class="slide-progress-fill"></div>
-    </div>
-
-    <div class="container slide-dock-inner">
-      <p id="slide-counter" class="slide-counter" aria-live="polite">Slide 1 / 5</p>
-
-      <div class="slide-dots" role="group" aria-label="Jump to slide">
-        <button type="button" class="slide-dot" data-slide-target="0" aria-label="Slide 1: Overview" aria-current="step"></button>
-        <button type="button" class="slide-dot" data-slide-target="1" aria-label="Slide 2: Mods"></button>
-        <button type="button" class="slide-dot" data-slide-target="2" aria-label="Slide 3: YouTube"></button>
-        <button type="button" class="slide-dot" data-slide-target="3" aria-label="Slide 4: Mod Sites"></button>
-        <button type="button" class="slide-dot" data-slide-target="4" aria-label="Slide 5: Socials"></button>
-      </div>
-
-      <div class="slide-dock-controls">
-        <button type="button" id="prev-slide-btn" class="btn btn-ghost btn-compact" disabled>Previous</button>
-        <button type="button" id="next-slide-btn" class="btn btn-secondary btn-compact">Next: Mods</button>
+  <dialog id="mod-dialog" class="mod-dialog" aria-labelledby="dialog-title">
+    <img id="dialog-img" src="" alt="" class="dialog-img" />
+    <div class="dialog-body">
+      <p id="dialog-meta" class="kicker"></p>
+      <h3 id="dialog-title" class="mod-title"></h3>
+      <p id="dialog-desc" class="mod-desc"></p>
+      <div class="dialog-actions">
+        <button type="button" id="dialog-close" class="btn btn-outline btn-compact">Close</button>
+        <a id="dialog-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-accent btn-compact">Download Mod</a>
       </div>
     </div>
-  </nav>
+  </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </body>
